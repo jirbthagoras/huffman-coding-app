@@ -451,6 +451,12 @@
       background: var(--primary-soft);
     }
 
+    .preset-tile.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.15);
+    }
+
     .preset-tile-title {
       font-size: 0.76rem;
       font-weight: 800;
@@ -1072,7 +1078,7 @@
               <div>
                 <span class="input-group-label">1. Preset Kecil (Ideal untuk Animasi Tree Step-by-Step)</span>
                 <div class="chip-row">
-                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA')">ABRACADABRA (11)</button>
+                  <button type="button" class="btn btn-sm" onclick="selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA')">ABRACADABRA (11)</button>
                   <button type="button" class="btn btn-sm" onclick="selectPresetDataset('BANANA', 'Preset: BANANA')">BANANA (6)</button>
                   <button type="button" class="btn btn-sm" onclick="selectPresetDataset('MATEMATIKA DISKRIT', 'Preset: MATEMATIKA DISKRIT')">MATEMATIKA DISKRIT (18)</button>
                   <button type="button" class="btn btn-sm" onclick="selectPresetDataset('ALGORITMA POHON BINER', 'Preset: ALGORITMA POHON')">ALGORITMA POHON (21)</button>
@@ -1588,6 +1594,25 @@
       document.getElementById('huff-input').value = text;
       updateGlobalBadge(label, text.length);
       updateHuffmanAll(text);
+      
+      // Clear all small preset button highlights
+      document.querySelectorAll('.chip-row .btn-sm').forEach(btn => {
+        btn.classList.remove('btn-soft-primary');
+        if (!btn.classList.contains('btn-primary') && !btn.classList.contains('btn-emerald')) {
+          // Reset to base btn style if not a colored button
+        }
+      });
+      
+      // Clear all preset tile highlights
+      document.querySelectorAll('.preset-tile').forEach(tile => tile.classList.remove('active'));
+      
+      // Highlight the clicked button by finding it via onclick text match
+      document.querySelectorAll('.chip-row .btn-sm').forEach(btn => {
+        const onclick = btn.getAttribute('onclick') || '';
+        if (onclick.includes(`'${text}'`) && onclick.includes('selectPresetDataset')) {
+          btn.classList.add('btn-soft-primary');
+        }
+      });
     }
 
     function loadSizePresetKB(kb) {
@@ -1598,6 +1623,18 @@
       updateGlobalBadge(`Preset ${kb} KB`, txt.length);
       updateHuffmanAll(txt);
       showToast(`Dataset ${kb} KB (${txt.length.toLocaleString('id-ID')} kar) dimuat.`);
+      
+      // Clear all highlights
+      document.querySelectorAll('.chip-row .btn-sm').forEach(btn => btn.classList.remove('btn-soft-primary'));
+      document.querySelectorAll('.preset-tile').forEach(tile => tile.classList.remove('active'));
+      
+      // Highlight the clicked tile
+      document.querySelectorAll('.preset-tile').forEach(tile => {
+        const onclick = tile.getAttribute('onclick') || '';
+        if (onclick.includes(`loadSizePresetKB(${kb})`)) {
+          tile.classList.add('active');
+        }
+      });
     }
 
     function loadBuiltInLargeDataset(key) {
@@ -1607,12 +1644,28 @@
       document.getElementById('huff-input').value = ds.text;
       updateGlobalBadge(ds.label, ds.text.length);
       updateHuffmanAll(ds.text);
+      
+      // Clear all highlights
+      document.querySelectorAll('.chip-row .btn-sm').forEach(btn => btn.classList.remove('btn-soft-primary'));
+      document.querySelectorAll('.preset-tile').forEach(tile => tile.classList.remove('active'));
+      
+      // Highlight the clicked tile
+      document.querySelectorAll('.preset-tile').forEach(tile => {
+        const onclick = tile.getAttribute('onclick') || '';
+        if (onclick.includes(`loadBuiltInLargeDataset('${key}')`)) {
+          tile.classList.add('active');
+        }
+      });
     }
 
     function onCustomTextInput(val) {
       forceRenderLargeTree = false;
       const text = val && val.length > 0 ? val : 'ABRACADABRA';
       updateGlobalBadge('Teks Kustom', text.length);
+      
+      // Clear all preset highlights when using custom input
+      document.querySelectorAll('.chip-row .btn-sm').forEach(btn => btn.classList.remove('btn-soft-primary'));
+      document.querySelectorAll('.preset-tile').forEach(tile => tile.classList.remove('active'));
       updateHuffmanAll(text);
     }
 
@@ -2852,7 +2905,7 @@
       benchmarkHistory = loadBenchmarkHistory();
       loadInsightsFromStorage();
       setupPanZoomStage('huff', 'huff-tree-stage');
-      updateHuffmanAll('ABRACADABRA');
+      selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA');
       renderMultiDatasetTable();
       updateDynamicInsightSummary();
       syncInsightPrintBlocks();
