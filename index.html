@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Huffman Coding Visualizer &amp; Compression Analyzer + LCA Lab</title>
+  <title>Huffman Coding Visualizer &amp; Compression Analyzer</title>
   <style>
     :root {
       --bg-page: #f4f6fb;
@@ -787,37 +787,7 @@
       resize: vertical;
     }
 
-    .lca-result-box {
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--violet-soft);
-      border: 1px solid var(--violet-border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 0.8rem;
-    }
-
-    .lca-mini-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .lca-mini-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--violet-border);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-
-    .svg-node-clickable {
-      cursor: pointer;
-    }
-
-    .svg-node-clickable:hover rect {
-      filter: brightness(0.95);
-    }
+    .insight-print { display: none; }
 
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .stack-md { display: flex; flex-direction: column; gap: 14px; }
@@ -870,10 +840,123 @@
     }
 
     @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
-      .tab-panel { display: flex !important; margin-bottom: 24px; }
-      .card { box-shadow: none; break-inside: avoid; }
+      @page { size: A4; margin: 12mm; }
+
+      html, body {
+        display: block !important;
+        background: #ffffff !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+
+      .no-print,
+      button,
+      .tree-toolbar,
+      .toast-banner { display: none !important; }
+
+      main.app-main {
+        display: block !important;
+        flex: none !important;
+        padding: 0 !important;
+      }
+
+      .container {
+        width: auto !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .tab-panel,
+      .tab-panel.active {
+        display: block !important;
+        margin: 0 !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        break-inside: auto !important;
+      }
+
+      .tab-panel > * { margin-bottom: 14px !important; }
+      .tab-panel + .tab-panel { break-before: page; }
+
+      .card {
+        box-shadow: none !important;
+        break-inside: auto !important;
+      }
+
+      .metric-card,
+      .preset-tile { break-inside: avoid !important; }
+
+      .insight-card { break-inside: auto !important; }
+
+      .grid-12, .grid-2 { display: block !important; }
+      .grid-12 > *, .grid-2 > * { margin-bottom: 14px !important; }
+      .grid-12 .col-5,
+      .grid-12 .col-6,
+      .grid-12 .col-7,
+      .grid-12 .col-12 { grid-column: auto !important; }
+
+      .metrics-strip {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+
+      .insight-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+
+      .tree-viewport-wrap,
+      .tree-canvas-stage {
+        display: block !important;
+        overflow: visible !important;
+        max-height: none !important;
+        min-height: 0 !important;
+        height: auto !important;
+      }
+
+      .tree-pan-inner {
+        transform: none !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      .table-wrap,
+      .bit-box {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+
+      .field-textarea {
+        max-height: 180px !important;
+        overflow: hidden !important;
+        resize: none !important;
+      }
+
+      .insight-textarea { display: none !important; }
+
+      .insight-print {
+        display: block !important;
+        white-space: pre-wrap !important;
+        overflow: visible !important;
+        font-size: 0.8rem !important;
+        line-height: 1.5 !important;
+        color: var(--text-body) !important;
+      }
+
+      .chart-canvas-wrap {
+        height: 300px !important;
+        break-inside: avoid !important;
+      }
+
+      #compression-line-chart {
+        width: 100% !important;
+        height: 100% !important;
+      }
     }
   </style>
 </head>
@@ -897,7 +980,7 @@
               <span>Huffman Coding Visualizer &amp; Compression Analyzer</span>
               <span class="badge badge-primary">POLINES • Tantangan Plus</span>
             </div>
-            <p class="brand-subtitle">Implementasi Struktur Data Tree (Min-Heap Huffman), Analisis Dataset Besar &amp; LCA Lab</p>
+            <p class="brand-subtitle">Implementasi Struktur Data Tree (Min-Heap Huffman) &amp; Analisis Kompresi Dataset Besar</p>
           </div>
         </div>
 
@@ -924,10 +1007,6 @@
         <button type="button" id="nav-insight" class="tab-btn" onclick="switchTab('insight')">
           <span class="tab-num">3</span>
           <span>Kesimpulan &amp; Insight</span>
-        </button>
-        <button type="button" id="nav-lca" class="tab-btn" onclick="switchTab('lca')">
-          <span class="tab-num">4</span>
-          <span>LCA Lab</span>
         </button>
       </nav>
     </div>
@@ -991,7 +1070,7 @@
           <div class="grid-12">
             <div class="col-6 stack-md">
               <div>
-                <span class="input-group-label">1. Preset Kecil (Ideal untuk Animasi Tree &amp; LCA)</span>
+                <span class="input-group-label">1. Preset Kecil (Ideal untuk Animasi Tree Step-by-Step)</span>
                 <div class="chip-row">
                   <button type="button" class="btn btn-sm btn-soft-primary" onclick="selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA')">ABRACADABRA (11)</button>
                   <button type="button" class="btn btn-sm" onclick="selectPresetDataset('BANANA', 'Preset: BANANA')">BANANA (6)</button>
@@ -1298,13 +1377,17 @@
         <div class="card stack-lg">
           <div class="card-header">
             <div>
-              <span class="badge badge-violet">Dokumentasi &amp; Kesimpulan Analisis</span>
+              <span class="badge badge-violet">Dokumentasi &amp; Kesimpulan Analisis Dinamis</span>
               <h2 class="card-title" style="margin-top: 4px;">Insight Hasil Pengujian Kompresi Huffman</h2>
-              <p class="card-desc">Ringkasan otomatis berdasarkan riwayat pengujian Anda serta kartu catatan insight yang dapat diedit dan disimpan.</p>
+              <p class="card-desc">Otomatis menyesuaikan analisis berdasarkan dataset aktif, struktur pohon, dan riwayat benchmark (dapat diedit manual kapan saja).</p>
             </div>
             <div class="chip-row">
-              <button type="button" class="btn btn-primary" onclick="saveInsightsToStorage()">Simpan Perubahan Insight</button>
-              <button type="button" class="btn" onclick="resetInsightsDefault()">Reset Default</button>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--text-body); cursor: pointer;">
+                <input id="insight-auto-sync" type="checkbox" checked onchange="toggleInsightAutoSync(this.checked)" />
+                <span>Auto-Update Kasus Aktif</span>
+              </label>
+              <button type="button" class="btn btn-primary" onclick="refreshDynamicInsights(true)">Generate Ulang dari Kasus</button>
+              <button type="button" class="btn" onclick="saveInsightsToStorage()">Simpan Catatan</button>
               <button type="button" class="btn btn-emerald" onclick="exportReportTxt()">Unduh Laporan Lengkap (.txt)</button>
             </div>
           </div>
@@ -1316,89 +1399,20 @@
             <div class="insight-card">
               <span class="badge badge-primary" style="align-self: flex-start;">Insight 1 • Distribusi Frekuensi</span>
               <h3>Pengaruh Kemiringan Frekuensi Karakter terhadap Rasio Kompresi</h3>
-              <textarea id="insight-text-1" class="insight-textarea"></textarea>
+              <textarea id="insight-text-1" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
+              <div class="insight-print" data-source="insight-text-1"></div>
             </div>
             <div class="insight-card">
               <span class="badge badge-emerald" style="align-self: flex-start;">Insight 2 • Skalabilitas Dataset</span>
-              <h3>Pengaruh Ukuran Dataset (1 KB – 50 KB) terhadap Efisiensi &amp; Waktu Proses</h3>
-              <textarea id="insight-text-2" class="insight-textarea"></textarea>
+              <h3>Pengaruh Ukuran Dataset &amp; Performa Waktu Proses</h3>
+              <textarea id="insight-text-2" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
+              <div class="insight-print" data-source="insight-text-2"></div>
             </div>
             <div class="insight-card">
-              <span class="badge badge-violet" style="align-self: flex-start;">Insight 3 • Struktur Tree &amp; LCA</span>
-              <h3>Hubungan Kedalaman Pohon Huffman, Prefix-Free Code &amp; Common Ancestor</h3>
-              <textarea id="insight-text-3" class="insight-textarea"></textarea>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="panel-lca" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <span class="badge badge-violet">Modul Struktur Data Lanjutan • Lowest Common Ancestor</span>
-              <h2 class="card-title" style="margin-top: 4px;">Lowest Common Ancestor (LCA) &amp; Analisis Prefix Bersama</h2>
-              <p class="card-desc">Tentukan leluhur bersama terendah dari dua simpul (Node U dan Node V), jarak lintasan terpendek, dan bandingkan Naive O(h) vs Binary Lifting O(log n).</p>
-            </div>
-            <button type="button" class="btn btn-soft-primary" onclick="switchTab('visualizer')">Kembali ke Huffman Visualizer</button>
-          </div>
-
-          <div class="grid-12">
-            <div class="col-5 stack-md">
-              <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px;" class="stack-sm">
-                <div>
-                  <label for="lca-tree-source" class="input-group-label">Sumber Struktur Pohon</label>
-                  <select id="lca-tree-source" class="field-select" onchange="initLCATree()">
-                    <option value="huffman">Gunakan Pohon Huffman Aktif (Saat Ini)</option>
-                    <option value="sample_binary">Pohon Biner Hirarki Kampus / Router (15 Node)</option>
-                  </select>
-                </div>
-
-                <div class="grid-2" style="gap: 10px;">
-                  <div>
-                    <label for="lca-node-u" class="input-group-label" style="color: var(--primary);">Pilih Node U</label>
-                    <select id="lca-node-u" class="field-select mono" onchange="computeAndRenderLCA()"></select>
-                  </div>
-                  <div>
-                    <label for="lca-node-v" class="input-group-label" style="color: var(--emerald-hover);">Pilih Node V</label>
-                    <select id="lca-node-v" class="field-select mono" onchange="computeAndRenderLCA()"></select>
-                  </div>
-                </div>
-                <p style="font-size: 0.74rem; color: var(--text-muted);">Tips: Anda juga dapat mengklik langsung 2 node pada diagram pohon di sebelah kanan.</p>
-              </div>
-
-              <div id="lca-result-card" class="lca-result-box"></div>
-
-              <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;" class="stack-sm">
-                <div class="toolbar-row">
-                  <strong style="font-size: 0.8rem;">Perbandingan Waktu Query LCA (5.000x Query)</strong>
-                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="computeAndRenderLCA()">Uji Ulang</button>
-                </div>
-                <div id="lca-benchmark-box" class="stack-sm" style="font-size: 0.78rem;"></div>
-              </div>
-            </div>
-
-            <div class="col-7 stack-sm">
-              <div class="tree-viewport-wrap">
-                <div class="tree-toolbar">
-                  <div class="chip-row">
-                    <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('lca', 0.15)">Zoom +</button>
-                    <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('lca', -0.15)">Zoom -</button>
-                    <button type="button" class="btn btn-sm" onclick="resetTreeViewport('lca')">Reset View</button>
-                    <span id="lca-zoom-label" class="badge badge-neutral mono">100%</span>
-                  </div>
-                  <div class="legend-items" style="font-size: 0.72rem;">
-                    <span><span class="legend-dot" style="background: #fde047; border: 2px solid #ea580c;"></span>LCA</span>
-                    <span><span class="legend-dot" style="background: #c7d2fe; border: 2px solid #3730a3;"></span>Node U</span>
-                    <span><span class="legend-dot" style="background: #a7f3d0; border: 2px solid #047857;"></span>Node V</span>
-                  </div>
-                </div>
-                <div id="lca-tree-stage" class="tree-canvas-stage">
-                  <div id="lca-tree-pan" class="tree-pan-inner">
-                    <div id="lca-svg-container" style="width: 100%; display: flex; justify-content: center;"></div>
-                  </div>
-                </div>
-              </div>
+              <span class="badge badge-violet" style="align-self: flex-start;">Insight 3 • Struktur Tree &amp; Prefix-Free</span>
+              <h3>Kedalaman Pohon Huffman, Prefix-Free Code &amp; Efisiensi Dekode</h3>
+              <textarea id="insight-text-3" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
+              <div class="insight-print" data-source="insight-text-3"></div>
             </div>
           </div>
         </div>
@@ -1409,7 +1423,7 @@
 
   <footer class="app-footer no-print">
     <div class="container">
-      Huffman Coding Visualizer &amp; Compression Analyzer + LCA Lab • Pure HTML5, CSS3 &amp; Vanilla JavaScript (Offline-Ready)
+      Huffman Coding Visualizer &amp; Compression Analyzer • Pure HTML5, CSS3 &amp; Vanilla JavaScript (Offline-Ready)
     </div>
   </footer>
 
@@ -1438,25 +1452,17 @@
     const STORAGE_BENCHMARK_KEY = 'huffman_lab_benchmarks_v1';
     const STORAGE_INSIGHTS_KEY = 'huffman_lab_insights_v1';
 
-    const DEFAULT_INSIGHTS = {
-      i1: 'Semakin tidak merata (miring/skewed) distribusi frekuensi karakter pada dataset, semakin tinggi rasio penghematan Huffman Coding. Karakter yang sangat sering muncul memperoleh panjang kode 1-2 bit, sedangkan karakter langka memperoleh kode lebih panjang sehingga rata-rata bit per simbol mendekati batas entropi Shannon.',
-      i2: 'Pada pengujian dataset berukuran 1 KB, 5 KB, 10 KB, hingga 50 KB dengan pola teks alami atau berulang, rasio kompresi cenderung stabil di kisaran 40% - 60%, sementara waktu konstruksi dan encoding menggunakan Min-Heap tetap jauh di bawah batas 500 ms.',
-      i3: 'Huffman Tree menjamin sifat prefix-free: tidak ada kode karakter yang menjadi awalan kode karakter lain karena setiap simbol hanya berada di simpul daun. Pada LCA Lab, simpul Lowest Common Ancestor antara dua daun merepresentasikan awalan bit (common prefix) bersama terpanjang.'
-    };
-
     let currentDatasetLabel = 'Preset: ABRACADABRA';
     let currentHuffmanState = null;
     let animSteps = [];
     let animCurrentStep = 0;
     let animInterval = null;
     let forceRenderLargeTree = false;
-    let lcaClickState = 'U';
-    let activeLCAGraph = null;
     let benchmarkHistory = [];
+    let insightsAutoSync = true;
 
     const viewports = {
-      huff: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 },
-      lca: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 }
+      huff: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 }
     };
 
     class MinHeap {
@@ -1563,8 +1569,6 @@
         drawCompressionChart();
       } else if (tabId === 'insight') {
         updateDynamicInsightSummary();
-      } else if (tabId === 'lca') {
-        initLCATree();
       }
     }
 
@@ -2052,8 +2056,8 @@
 
     function applyViewportTransform(key) {
       const vp = viewports[key];
-      const panEl = document.getElementById(key === 'huff' ? 'huff-tree-pan' : 'lca-tree-pan');
-      const zoomLabel = document.getElementById(key === 'huff' ? 'huff-zoom-label' : 'lca-zoom-label');
+      const panEl = document.getElementById('huff-tree-pan');
+      const zoomLabel = document.getElementById('huff-zoom-label');
       if (panEl) {
         panEl.style.transform = `translate(${vp.x}px, ${vp.y}px) scale(${vp.scale})`;
       }
@@ -2087,7 +2091,6 @@
       }, { passive: false });
 
       stage.addEventListener('mousedown', e => {
-        if (e.target.closest('.svg-node-clickable')) return;
         vp.dragging = true;
         vp.startX = e.clientX - vp.x;
         vp.startY = e.clientY - vp.y;
@@ -2162,6 +2165,7 @@
 
       renderDecodeBox(state.decodedStr, state.isLossless, state.text.length);
       runSearchAndCompressionBenchmark();
+      refreshDynamicInsights(false);
     }
 
     function renderDecodeBox(decodedText, isExactMatch, origLen) {
@@ -2247,7 +2251,7 @@
       persistBenchmarkHistory();
       renderMultiDatasetTable();
       drawCompressionChart();
-      updateDynamicInsightSummary();
+      refreshDynamicInsights(false);
       showToast(`"${currentDatasetLabel}" disimpan ke Tabel Analisis.`);
     }
 
@@ -2264,7 +2268,7 @@
       persistBenchmarkHistory();
       renderMultiDatasetTable();
       drawCompressionChart();
-      updateDynamicInsightSummary();
+      refreshDynamicInsights(false);
       showToast('Benchmark 1 KB, 5 KB, 10 KB & 50 KB selesai dijalankan.');
     }
 
@@ -2273,7 +2277,7 @@
       persistBenchmarkHistory();
       renderMultiDatasetTable();
       drawCompressionChart();
-      updateDynamicInsightSummary();
+      refreshDynamicInsights(false);
     }
 
     function clearBenchmarkHistory() {
@@ -2281,7 +2285,7 @@
       persistBenchmarkHistory();
       renderMultiDatasetTable();
       drawCompressionChart();
-      updateDynamicInsightSummary();
+      refreshDynamicInsights(false);
       showToast('Riwayat pengujian dibersihkan.');
     }
 
@@ -2597,24 +2601,99 @@
       }).join('');
     }
 
+    function buildDynamicInsights(state, history) {
+      const totalChars = state.text.length;
+      const origBits = totalChars * 8;
+      const compBits = state.encodedStr.length;
+      const savingPct = origBits > 0 ? ((origBits - compBits) / origBits) * 100 : 0;
+      const sortedByFreq = Object.keys(state.freqMap).sort((a, b) => state.freqMap[b] - state.freqMap[a] || a.localeCompare(b));
+      const top1 = sortedByFreq[0];
+      const top1Pct = ((state.freqMap[top1] / totalChars) * 100).toFixed(1);
+      const top3Sum = sortedByFreq.slice(0, 3).reduce((acc, ch) => acc + state.freqMap[ch], 0);
+      const top3Pct = ((top3Sum / totalChars) * 100).toFixed(1);
+      const redundancy = Math.max(0, state.avgBitLen - state.entropy);
+
+      let distQual = 'cukup seimbang';
+      if (state.uniqueCount === 1) {
+        distQual = 'homogen (hanya 1 simbol unik)';
+      } else if (parseFloat(top1Pct) >= 35 || savingPct >= 50) {
+        distQual = 'sangat miring (skewed)';
+      } else if (savingPct < 30) {
+        distQual = 'relatif merata (uniform)';
+      }
+
+      const i1 = `Pada kasus "${currentDatasetLabel}" (${totalChars.toLocaleString('id-ID')} kar, ${state.uniqueCount} simbol unik), distribusi frekuensi bersifat ${distQual}. Simbol paling dominan "${formatCharDisplay(top1)}" muncul ${state.freqMap[top1].toLocaleString('id-ID')}x (${top1Pct}%), dan 3 simbol teratas menyumbang ${top3Pct}% total data. Hasilnya, rata-rata panjang kode mencapai ${state.avgBitLen.toFixed(2)} bit/simbol (mendekati Entropi Shannon ${state.entropy.toFixed(2)} bit/simbol dengan redundansi +${redundancy.toFixed(3)} bit), sehingga menghemat ${savingPct.toFixed(1)}% ruang dibanding ASCII 8-bit.`;
+
+      const sizeKB = (totalChars / 1024).toFixed(2);
+      const fixedBits = Math.max(1, Math.ceil(Math.log2(state.uniqueCount)));
+      const fixedTotal = totalChars * fixedBits;
+      const huffVsFixed = fixedTotal > 0 ? (((fixedTotal - compBits) / fixedTotal) * 100).toFixed(1) : '0.0';
+      let benchNarrative = `Simpan hasil ke Tabel Analisis atau jalankan Benchmark 1-50 KB pada tab "Analisis & Grafik" untuk membandingkan tren lintas ukuran dataset.`;
+      if (history.length >= 2) {
+        const sortedHist = history.slice().sort((a, b) => a.sizeKB - b.sizeKB);
+        const smallest = sortedHist[0];
+        const largest = sortedHist[sortedHist.length - 1];
+        const avgSave = (sortedHist.reduce((s, r) => s + r.savingPct, 0) / sortedHist.length).toFixed(1);
+        benchNarrative = `Dari ${sortedHist.length} pengujian tersimpan (${smallest.sizeKB.toFixed(2)} KB hingga ${largest.sizeKB.toFixed(2)} KB), penghematan berkisar antara ${Math.min(...sortedHist.map(r => r.savingPct)).toFixed(1)}% - ${Math.max(...sortedHist.map(r => r.savingPct)).toFixed(1)}% (rata-rata ${avgSave}%), dengan waktu proses terbesar ${Math.max(...sortedHist.map(r => r.runtimeMs)).toFixed(2)} ms.`;
+      } else if (history.length === 1) {
+        benchNarrative = `Saat ini baru 1 pengujian tersimpan (${history[0].label}: hemat ${history[0].savingPct.toFixed(1)}%). Tambahkan pengujian ukuran lain untuk melihat kurva tren di Grafik.`;
+      }
+
+      const i2 = `Dataset aktif berukuran ${sizeKB} KB diproses dalam ${state.runtimeMs.toFixed(2)} ms (memenuhi batas NFR < 500 ms). Dibanding pengkodean Fixed-Length minimal (${fixedBits} bit/simbol = ${fixedTotal.toLocaleString('id-ID')} bit), Huffman lebih hemat ${huffVsFixed}% (${compBits.toLocaleString('id-ID')} bit). ${benchNarrative}`;
+
+      const codeLens = sortedByFreq.map(ch => ({ ch, len: state.codes[ch].length, code: state.codes[ch] }));
+      const shortest = codeLens.reduce((a, b) => (b.len < a.len ? b : a), codeLens[0]);
+      const longest = codeLens.reduce((a, b) => (b.len > a.len ? b : a), codeLens[0]);
+      const internalCount = state.allNodes.length - state.uniqueCount;
+
+      const i3 = `Pohon Huffman kasus ini memiliki ${state.allNodes.length} simpul (${state.uniqueCount} daun + ${internalCount} simpul internal) dengan kedalaman maksimum ${longest.len} level. Simbol tersering "${formatCharDisplay(shortest.ch)}" mendapat kode terpendek ${shortest.len} bit (${shortest.code}), sedangkan simbol terjarang "${formatCharDisplay(longest.ch)}" mendapat ${longest.len} bit (${longest.code}). Karena setiap simbol hanya berada di daun (leaf), seluruh kode dijamin prefix-free sehingga proses dekode bit stream berjalan tanpa pemisah (delimiter) dan 100% lossless.`;
+
+      return { i1, i2, i3 };
+    }
+
     function loadInsightsFromStorage() {
-      let data = { ...DEFAULT_INSIGHTS };
       try {
         const raw = localStorage.getItem(STORAGE_INSIGHTS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            data = { ...data, ...parsed };
+          if (parsed && parsed.manualMode) {
+            insightsAutoSync = false;
+            document.getElementById('insight-auto-sync').checked = false;
+            document.getElementById('insight-text-1').value = parsed.i1 || '';
+            document.getElementById('insight-text-2').value = parsed.i2 || '';
+            document.getElementById('insight-text-3').value = parsed.i3 || '';
+            return;
           }
         }
       } catch (e) {}
-      document.getElementById('insight-text-1').value = data.i1;
-      document.getElementById('insight-text-2').value = data.i2;
-      document.getElementById('insight-text-3').value = data.i3;
+      insightsAutoSync = true;
+      const chk = document.getElementById('insight-auto-sync');
+      if (chk) chk.checked = true;
     }
 
-    function saveInsightsToStorage() {
+    function toggleInsightAutoSync(enabled) {
+      insightsAutoSync = enabled;
+      if (enabled) {
+        try { localStorage.removeItem(STORAGE_INSIGHTS_KEY); } catch (e) {}
+        refreshDynamicInsights(true);
+      } else {
+        saveInsightsToStorage(false);
+        showToast('Mode edit manual aktif (tidak tertimpa otomatis).');
+      }
+    }
+
+    function onManualInsightEdit() {
+      if (insightsAutoSync) {
+        insightsAutoSync = false;
+        const chk = document.getElementById('insight-auto-sync');
+        if (chk) chk.checked = false;
+      }
+      syncInsightPrintBlocks();
+    }
+
+    function saveInsightsToStorage(notify = true) {
       const payload = {
+        manualMode: !insightsAutoSync,
         i1: document.getElementById('insight-text-1').value,
         i2: document.getElementById('insight-text-2').value,
         i3: document.getElementById('insight-text-3').value
@@ -2622,15 +2701,24 @@
       try {
         localStorage.setItem(STORAGE_INSIGHTS_KEY, JSON.stringify(payload));
       } catch (e) {}
-      showToast('Catatan insight disimpan.');
+      if (notify) showToast('Catatan insight disimpan.');
     }
 
-    function resetInsightsDefault() {
-      document.getElementById('insight-text-1').value = DEFAULT_INSIGHTS.i1;
-      document.getElementById('insight-text-2').value = DEFAULT_INSIGHTS.i2;
-      document.getElementById('insight-text-3').value = DEFAULT_INSIGHTS.i3;
-      saveInsightsToStorage();
-      showToast('Insight dikembalikan ke bawaan.');
+    function refreshDynamicInsights(forceSync = false) {
+      updateDynamicInsightSummary();
+      if (!currentHuffmanState) return;
+      if (forceSync) {
+        insightsAutoSync = true;
+        const chk = document.getElementById('insight-auto-sync');
+        if (chk) chk.checked = true;
+        try { localStorage.removeItem(STORAGE_INSIGHTS_KEY); } catch (e) {}
+      }
+      if (!insightsAutoSync) return;
+      const generated = buildDynamicInsights(currentHuffmanState, benchmarkHistory);
+      document.getElementById('insight-text-1').value = generated.i1;
+      document.getElementById('insight-text-2').value = generated.i2;
+      document.getElementById('insight-text-3').value = generated.i3;
+      if (forceSync) showToast('Insight diperbarui sesuai kasus aktif.');
     }
 
     function updateDynamicInsightSummary() {
@@ -2725,312 +2813,6 @@
       URL.revokeObjectURL(url);
     }
 
-    function buildSampleCampusTree() {
-      const spec = [
-        { id: 'ROOT', label: 'Core-R1', parent: null },
-        { id: 'L1', label: 'Dist-TI', parent: 'ROOT' },
-        { id: 'R1', label: 'Dist-TRK', parent: 'ROOT' },
-        { id: 'L2', label: 'Sw-Lab1', parent: 'L1' },
-        { id: 'L3', label: 'Sw-Lab2', parent: 'L1' },
-        { id: 'R2', label: 'Sw-Srv', parent: 'R1' },
-        { id: 'R3', label: 'Sw-Net', parent: 'R1' },
-        { id: 'A', label: 'PC-01', parent: 'L2' },
-        { id: 'B', label: 'PC-02', parent: 'L2' },
-        { id: 'C', label: 'PC-03', parent: 'L3' },
-        { id: 'D', label: 'PC-04', parent: 'L3' },
-        { id: 'E', label: 'DB-01', parent: 'R2' },
-        { id: 'F', label: 'Web-01', parent: 'R2' },
-        { id: 'G', label: 'IoT-01', parent: 'R3' },
-        { id: 'H', label: 'IoT-02', parent: 'R3' }
-      ];
-      const map = {};
-      spec.forEach(s => {
-        map[s.id] = { id: s.id, label: s.label, parentId: s.parent, left: null, right: null, depth: 0, isLeaf: false, bitCode: '' };
-      });
-      spec.forEach(s => {
-        if (s.parent) {
-          const p = map[s.parent];
-          if (!p.left) p.left = map[s.id];
-          else p.right = map[s.id];
-        }
-      });
-      function walk(n, d, code) {
-        if (!n) return;
-        n.depth = d;
-        n.bitCode = code;
-        n.isLeaf = !n.left && !n.right;
-        walk(n.left, d + 1, code + '0');
-        walk(n.right, d + 1, code + '1');
-      }
-      walk(map['ROOT'], 0, '');
-      return { root: map['ROOT'], nodeMap: map, isHuffman: false };
-    }
-
-    function initLCATree() {
-      const source = document.getElementById('lca-tree-source').value;
-      if (source === 'huffman' && currentHuffmanState && currentHuffmanState.allNodes.length <= 120) {
-        const map = {};
-        currentHuffmanState.allNodes.forEach(n => {
-          map[n.id] = {
-            id: n.id,
-            label: n.char !== null ? `${formatCharShort(n.char)} (${n.freq})` : `(${n.freq})`,
-            rawChar: n.char,
-            parentId: n.parent ? n.parent.id : null,
-            left: null,
-            right: null,
-            depth: n.depth,
-            isLeaf: n.char !== null,
-            bitCode: n.codePrefix || ''
-          };
-        });
-        currentHuffmanState.allNodes.forEach(n => {
-          if (n.left && map[n.left.id]) map[n.id].left = map[n.left.id];
-          if (n.right && map[n.right.id]) map[n.id].right = map[n.right.id];
-        });
-        activeLCAGraph = { root: map[currentHuffmanState.root.id], nodeMap: map, isHuffman: true };
-      } else {
-        if (source === 'huffman' && currentHuffmanState && currentHuffmanState.allNodes.length > 120) {
-          document.getElementById('lca-tree-source').value = 'sample_binary';
-          showToast('Pohon Huffman terlalu besar (>120 node); beralih ke Pohon Hirarki 15 Node.');
-        }
-        activeLCAGraph = buildSampleCampusTree();
-      }
-
-      const nodesList = Object.values(activeLCAGraph.nodeMap);
-      const leaves = nodesList.filter(n => n.isLeaf);
-      const selectable = leaves.length >= 2 ? leaves : nodesList;
-
-      const selU = document.getElementById('lca-node-u');
-      const selV = document.getElementById('lca-node-v');
-      selU.innerHTML = nodesList.map(n => `<option value="${n.id}">${escapeXML(n.label)} [Level ${n.depth}]</option>`).join('');
-      selV.innerHTML = nodesList.map(n => `<option value="${n.id}">${escapeXML(n.label)} [Level ${n.depth}]</option>`).join('');
-
-      if (selectable.length >= 2) {
-        selU.value = selectable[0].id;
-        selV.value = selectable[selectable.length - 1].id;
-      }
-      resetTreeViewport('lca');
-      computeAndRenderLCA();
-    }
-
-    function selectLCANodeByClick(nodeId) {
-      if (lcaClickState === 'U') {
-        document.getElementById('lca-node-u').value = nodeId;
-        lcaClickState = 'V';
-      } else {
-        document.getElementById('lca-node-v').value = nodeId;
-        lcaClickState = 'U';
-      }
-      computeAndRenderLCA();
-    }
-
-    function findLCANaive(uId, vId, nodeMap) {
-      const ancestorsU = new Set();
-      let cur = nodeMap[uId];
-      while (cur) {
-        ancestorsU.add(cur.id);
-        cur = cur.parentId ? nodeMap[cur.parentId] : null;
-      }
-      cur = nodeMap[vId];
-      while (cur) {
-        if (ancestorsU.has(cur.id)) return cur.id;
-        cur = cur.parentId ? nodeMap[cur.parentId] : null;
-      }
-      return null;
-    }
-
-    function buildBinaryLifting(nodeMap) {
-      const ids = Object.keys(nodeMap);
-      const MAX_LOG = 14;
-      const up = {};
-      ids.forEach(id => {
-        up[id] = new Array(MAX_LOG).fill(null);
-        up[id][0] = nodeMap[id].parentId;
-      });
-      for (let j = 1; j < MAX_LOG; j++) {
-        ids.forEach(id => {
-          const mid = up[id][j - 1];
-          up[id][j] = mid ? up[mid][j - 1] : null;
-        });
-      }
-      return function queryLCA(uId, vId) {
-        let u = uId, v = vId;
-        if (nodeMap[u].depth < nodeMap[v].depth) [u, v] = [v, u];
-        let diff = nodeMap[u].depth - nodeMap[v].depth;
-        for (let j = 0; j < MAX_LOG; j++) {
-          if ((diff >> j) & 1) u = up[u][j];
-        }
-        if (u === v) return u;
-        for (let j = MAX_LOG - 1; j >= 0; j--) {
-          if (up[u][j] !== up[v][j]) {
-            u = up[u][j];
-            v = up[v][j];
-          }
-        }
-        return up[u][0];
-      };
-    }
-
-    function computeAndRenderLCA() {
-      if (!activeLCAGraph) return;
-      const { root, nodeMap, isHuffman } = activeLCAGraph;
-      const uId = document.getElementById('lca-node-u').value;
-      const vId = document.getElementById('lca-node-v').value;
-      if (!nodeMap[uId] || !nodeMap[vId]) return;
-
-      const lcaId = findLCANaive(uId, vId, nodeMap);
-      const lcaNode = nodeMap[lcaId];
-      const uNode = nodeMap[uId];
-      const vNode = nodeMap[vId];
-
-      const pathU = new Set();
-      let cur = uNode;
-      while (cur) {
-        pathU.add(cur.id);
-        if (cur.id === lcaId) break;
-        cur = cur.parentId ? nodeMap[cur.parentId] : null;
-      }
-
-      const pathV = new Set();
-      cur = vNode;
-      while (cur) {
-        pathV.add(cur.id);
-        if (cur.id === lcaId) break;
-        cur = cur.parentId ? nodeMap[cur.parentId] : null;
-      }
-
-      const distU = uNode.depth - lcaNode.depth;
-      const distV = vNode.depth - lcaNode.depth;
-      const totalEdgeDistance = distU + distV;
-
-      document.getElementById('lca-result-card').innerHTML = `
-        <div class="toolbar-row">
-          <span style="font-weight: 800; color: #2e1065;">Simpul LCA: <span class="badge badge-amber mono">${escapeXML(lcaNode.label)}</span></span>
-          <span class="badge badge-violet">Kedalaman: Level ${lcaNode.depth}</span>
-        </div>
-        <div class="lca-mini-grid">
-          <div class="lca-mini-card">
-            <div style="font-size: 0.7rem; color: var(--text-muted);">Node U &rarr; LCA</div>
-            <div class="mono" style="font-weight: 800; color: var(--primary);">${escapeXML(uNode.label)} (${distU} langkah)</div>
-          </div>
-          <div class="lca-mini-card">
-            <div style="font-size: 0.7rem; color: var(--text-muted);">Node V &rarr; LCA</div>
-            <div class="mono" style="font-weight: 800; color: var(--emerald-hover);">${escapeXML(vNode.label)} (${distV} langkah)</div>
-          </div>
-        </div>
-        <div style="font-size: 0.78rem; color: var(--text-body);">
-          <div>• <strong>Jarak Terpendek (Edge Distance U - V):</strong> <span class="mono" style="font-weight: 700;">${totalEdgeDistance} sisi</span></div>
-          ${isHuffman ? `<div>• <strong>Common Prefix Code:</strong> <code class="code-pill">${lcaNode.bitCode || 'ε (Root)'}</code></div>` : ''}
-        </div>
-      `;
-
-      const queryBinaryLifting = buildBinaryLifting(nodeMap);
-      const t0Naive = performance.now();
-      for (let i = 0; i < 5000; i++) findLCANaive(uId, vId, nodeMap);
-      const timeNaive = Math.max(0.015, performance.now() - t0Naive);
-
-      const t0BL = performance.now();
-      for (let i = 0; i < 5000; i++) queryBinaryLifting(uId, vId);
-      const timeBL = Math.max(0.01, performance.now() - t0BL);
-
-      document.getElementById('lca-benchmark-box').innerHTML = `
-        <div class="toolbar-row"><span>Naive Parent Pointer — O(h):</span><strong class="mono">${timeNaive.toFixed(3)} ms</strong></div>
-        <div class="toolbar-row"><span>Binary Lifting — O(log n):</span><strong class="mono" style="color: var(--emerald-hover);">${timeBL.toFixed(3)} ms</strong></div>
-      `;
-
-      renderLCASVG(root, uId, vId, lcaId, pathU, pathV);
-    }
-
-    function renderLCASVG(root, uId, vId, lcaId, pathU, pathV) {
-      const container = document.getElementById('lca-svg-container');
-      let leafIdx = 0;
-      const coords = new Map();
-
-      function countLeaves(n) {
-        if (!n) return 0;
-        if (!n.left && !n.right) return 1;
-        return countLeaves(n.left) + countLeaves(n.right);
-      }
-      function getDepth(n) {
-        if (!n) return 0;
-        return 1 + Math.max(getDepth(n.left), getDepth(n.right));
-      }
-
-      const totalLeaves = countLeaves(root);
-      const maxD = getDepth(root);
-      const stepX = totalLeaves > 20 ? 48 : 74;
-      const stepY = maxD > 7 ? 64 : 78;
-
-      function layout(node, lvl) {
-        if (!node) return;
-        layout(node.left, lvl + 1);
-        layout(node.right, lvl + 1);
-        let x;
-        if (!node.left && !node.right) {
-          x = leafIdx * stepX + 52;
-          leafIdx++;
-        } else if (node.left && node.right) {
-          x = (coords.get(node.left.id).x + coords.get(node.right.id).x) / 2;
-        } else if (node.left) {
-          x = coords.get(node.left.id).x + 30;
-        } else {
-          x = coords.get(node.right.id).x - 30;
-        }
-        coords.set(node.id, { x, y: lvl * stepY + 45, node });
-      }
-      layout(root, 0);
-
-      const width = Math.max(560, leafIdx * stepX + 55);
-      const height = Math.max(330, maxD * stepY + 40);
-
-      let edgesSvg = '';
-      let nodesSvg = '';
-
-      coords.forEach(({ x, y, node }) => {
-        [
-          { child: node.left, bit: '0', dx: -9 },
-          { child: node.right, bit: '1', dx: 9 }
-        ].forEach(({ child, bit, dx }) => {
-          if (!child || !coords.has(child.id)) return;
-          const ch = coords.get(child.id);
-          const onU = pathU.has(node.id) && pathU.has(child.id);
-          const onV = pathV.has(node.id) && pathV.has(child.id);
-          const stroke = onU ? '#4338ca' : (onV ? '#059669' : '#94a3b8');
-          const sw = (onU || onV) ? '3.5' : '2';
-          const mx = (x + ch.x) / 2 + dx;
-          const my = (y + ch.y) / 2;
-          edgesSvg += `
-            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="${stroke}" stroke-width="${sw}" />
-            <text x="${mx}" y="${my}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="${stroke}">${bit}</text>
-          `;
-        });
-      });
-
-      coords.forEach(({ x, y, node }) => {
-        let fill = '#f8fafc', stroke = '#64748b', textCol = '#0f172a', badge = '';
-        if (pathU.has(node.id)) { fill = '#e0e7ff'; stroke = '#4338ca'; }
-        if (pathV.has(node.id)) { fill = '#d1fae5'; stroke = '#059669'; }
-        if (node.id === uId) { fill = '#c7d2fe'; stroke = '#3730a3'; badge = 'U'; }
-        if (node.id === vId) { fill = '#a7f3d0'; stroke = '#047857'; badge = 'V'; }
-        if (node.id === lcaId) { fill = '#fde047'; stroke = '#ea580c'; badge = 'LCA'; }
-
-        nodesSvg += `
-          <g transform="translate(${x}, ${y})" class="svg-node-clickable" onclick="selectLCANodeByClick('${node.id}')">
-            <rect x="-25" y="-18" width="50" height="36" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.6" />
-            <text y="4" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${textCol}">${escapeXML(node.label)}</text>
-            ${badge ? `<rect x="-15" y="-31" width="30" height="14" rx="4" fill="${stroke}" /><text y="-21" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#ffffff">${badge}</text>` : ''}
-          </g>
-        `;
-      });
-
-      container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" style="width: 100%; height: auto; max-height: 410px;" xmlns="http://www.w3.org/2000/svg">
-          ${edgesSvg}
-          ${nodesSvg}
-        </svg>
-      `;
-    }
-
     function downloadSelfHTML() {
       const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
@@ -3051,15 +2833,29 @@
       }
     });
 
+    function syncInsightPrintBlocks() {
+      document.querySelectorAll('.insight-print').forEach(block => {
+        const source = document.getElementById(block.dataset.source);
+        block.textContent = source ? source.value : '';
+      });
+    }
+
+    window.addEventListener('beforeprint', () => {
+      renderMultiDatasetTable();
+      drawCompressionChart();
+      refreshDynamicInsights(false);
+      updateDynamicInsightSummary();
+      syncInsightPrintBlocks();
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       benchmarkHistory = loadBenchmarkHistory();
       loadInsightsFromStorage();
       setupPanZoomStage('huff', 'huff-tree-stage');
-      setupPanZoomStage('lca', 'lca-tree-stage');
       updateHuffmanAll('ABRACADABRA');
       renderMultiDatasetTable();
       updateDynamicInsightSummary();
-      initLCATree();
+      syncInsightPrintBlocks();
     });
   </script>
 </body>

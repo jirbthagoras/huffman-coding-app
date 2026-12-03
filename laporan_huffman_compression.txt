@@ -1,0 +1,33 @@
+====================================================================
+LAPORAN ANALISIS HUFFMAN CODING & COMPRESSION ANALYZER
+====================================================================
+Dataset Aktif   : Preset: ABRACADABRA
+Total Karakter  : 11
+Karakter Unik   : 5
+Ukuran Awal     : 88 bit
+Ukuran Kompresi : 23 bit
+Penghematan     : 73.86%
+Entropi Shannon : 2.0404 bit/simbol
+Rata-rata Kode  : 2.0909 bit/simbol
+Verifikasi      : 100% Lossless Cocok
+
+TABEL FREKUENSI & KODE PREFIX:
+  A              | Freq:      5 | Code: 0
+  B              | Freq:      2 | Code: 110
+  R              | Freq:      2 | Code: 111
+  C              | Freq:      1 | Code: 100
+  D              | Freq:      1 | Code: 101
+
+RIWAYAT BENCHMARK MULTI-DATASET:
+  - Preset: ALGORITMA POHON: 168 bit -> 79 bit (Hemat 52.98%, 0.1 ms)
+  - Preset: MATEMATIKA DISKRIT: 144 bit -> 58 bit (Hemat 59.72%, 0.3 ms)
+  - Uji Standar 1 KB: 8192 bit -> 4447 bit (Hemat 45.72%, 0.6 ms)
+  - Uji Standar 5 KB: 40960 bit -> 23502 bit (Hemat 42.62%, 1.5 ms)
+  - Uji Standar 10 KB: 81920 bit -> 47779 bit (Hemat 41.68%, 2.9 ms)
+  - Uji Standar 50 KB: 409600 bit -> 240336 bit (Hemat 41.32%, 14.3 ms)
+
+INSIGHT & KESIMPULAN:
+1) ZNAJJAOSAS
+2) Pada pengujian dataset berukuran 1 KB, 5 KB, 10 KB, hingga 50 KB dengan pola teks alami atau berulang, rasio kompresi cenderung stabil di kisaran 40% - 60%, sementara waktu konstruksi dan encoding menggunakan Min-Heap tetap jauh di bawah batas 500 ms.
+3) Huffman Tree menjamin sifat prefix-free: tidak ada kode karakter yang menjadi awalan kode karakter lain karena setiap simbol hanya berada di simpul daun. Pada LCA Lab, simpul Lowest Common Ancestor antara dua daun merepresentasikan awalan bit (common prefix) bersama terpanjang.
+====================================================================
