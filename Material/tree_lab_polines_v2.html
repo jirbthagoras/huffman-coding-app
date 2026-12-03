@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TREE LAB | Matematika Diskrit - TI & TRK</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --primary-light: #eef2ff;
+    --accent: #7c3aed;
+    --bg: #f3f5fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --root-fill: #f3e8ff;
+    --root-stroke: #9333ea;
+    --internal-fill: #e0f2fe;
+    --internal-stroke: #0284c7;
+    --leaf-fill: #dcfce7;
+    --leaf-stroke: #16a34a;
+    --active-fill: #fde047;
+    --active-stroke: #ea580c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 265px;
+    background: linear-gradient(180deg, #312e81 0%, #4338ca 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 4px 0 20px rgba(30, 27, 75, 0.12);
+    z-index: 20;
+  }
+  .brand-box {
+    padding: 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    background: rgba(15, 23, 42, 0.18);
+  }
+  .brand-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #c7d2fe;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .brand-title {
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+  }
+  .brand-badge {
+    background: #fbbf24;
+    color: #1e1b4b;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+  .nav-list {
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: #e0e7ff;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.18s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-btn.active {
+    background: #ffffff;
+    color: #312e81;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .nav-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nav-btn.active .nav-num {
+    background: #4f46e5;
+    color: #fff;
+  }
+  .sidebar-footer {
+    padding: 12px 10px 16px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+
+  /* MAIN CONTENT */
+  .main-wrap {
+    flex: 1;
+    padding: 24px 28px 40px;
+    max-width: 1260px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    background: var(--card);
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  .topbar-title h1 { font-size: 20px; color: #1e1b4b; font-weight: 800; }
+  .topbar-title p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-accent:hover { background: #6d28d9; }
+  .btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-pdf { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-pdf:hover { background: #334155; }
+
+  .page { display: none; animation: fadeIn 0.22s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS & GRIDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .card-title { font-size: 15.5px; font-weight: 700; color: #1e1b4b; display: flex; align-items: center; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* HERO BERANDA */
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 26px 28px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.22);
+  }
+  .hero h2 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: #e0e7ff; line-height: 1.55; margin-bottom: 16px; }
+  .goal-list { list-style: none; display: grid; gap: 7px; font-size: 13px; }
+  .goal-list li { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); padding: 6px 11px; border-radius: 8px; }
+
+  .menu-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.18s;
+    cursor: pointer;
+  }
+  .menu-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 8px 20px rgba(79,70,229,0.1); }
+  .menu-card-num { font-size: 11px; font-weight: 800; color: var(--primary); background: var(--primary-light); padding: 3px 9px; border-radius: 999px; width: fit-content; margin-bottom: 8px; }
+  .menu-card h3 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .menu-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+  .menu-card-link { font-size: 12.5px; font-weight: 700; color: var(--primary); }
+
+  /* FLOW STEPS */
+  .flow-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .flow-step {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    position: relative;
+  }
+  .flow-tag { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #fff; background: var(--primary); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px; }
+  .flow-step h4 { font-size: 13.5px; font-weight: 700; }
+
+  /* SUBTABS */
+  .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .subtab-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* SVG CANVAS WRAPPER */
+  .svg-stage {
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .svg-stage svg { width: 100%; height: auto; max-height: 330px; display: block; }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin-top: 8px; color: var(--muted); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 4px; border: 2px solid; }
+
+  /* FORMS & TABLES */
+  input[type="text"], input[type="number"], select, textarea {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; }
+
+  .pill-seq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .seq-item {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+  }
+  .seq-item.current { background: #fde047; color: #854d0e; border-color: #eab308; transform: scale(1.06); }
+
+  .insight-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #713f12;
+    line-height: 1.5;
+  }
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1e3a8a;
+    line-height: 1.5;
+  }
+
+  .node-struct {
+    display: inline-flex;
+    border: 2px solid #4f46e5;
+    border-radius: 8px;
+    overflow: hidden;
+    font-weight: 700;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .node-struct div { padding: 8px 14px; }
+  .node-struct .ptr { background: #eef2ff; color: #4338ca; }
+  .node-struct .dat { background: #4f46e5; color: #fff; }
+
+  /* PRINT STYLES */
+  @media print {
+    .sidebar, .topbar-actions, .no-print { display: none !important; }
+    body { background: #fff; }
+    .main-wrap { padding: 0; max-width: 100%; }
+    .card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; }
+  }
+
+  @media (max-width: 960px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .nav-list { flex-direction: row; flex-wrap: wrap; }
+    .hero, .grid-2, .grid-3, .grid-4, .flow-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR NAVIGASI -->
+<aside class="sidebar">
+  <div class="brand-box">
+    <div class="brand-sub">Matematika Diskrit<br>Teknik Informatika &amp; Teknologi Rekayasa Komputer</div>
+    <div class="brand-title">🌳 TREE LAB <span class="brand-badge">M13</span></div>
+  </div>
+  <nav class="nav-list">
+    <button class="nav-btn active" onclick="showPage('beranda', this)"><span class="nav-num">🏠</span> Beranda</button>
+    <button class="nav-btn" onclick="showPage('konsep', this)"><span class="nav-num">1</span> Konsep Pohon</button>
+    <button class="nav-btn" onclick="showPage('binary', this)"><span class="nav-num">2</span> Binary Tree</button>
+    <button class="nav-btn" onclick="showPage('traversal', this)"><span class="nav-num">3</span> Traversal (Pre, In, Post)</button>
+    <button class="nav-btn" onclick="showPage('bst', this)"><span class="nav-num">4</span> Binary Search Tree (BST)</button>
+    <button class="nav-btn" onclick="showPage('huffman', this)"><span class="nav-num">5</span> Huffman Coding</button>
+    <button class="nav-btn" onclick="showPage('lca', this)"><span class="nav-num">6</span> LCA (Lowest Common Ancestor)</button>
+    <button class="nav-btn" onclick="showPage('challenge', this)"><span class="nav-num">7</span> Challenge</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="nav-btn" onclick="showPage('tentang', this)"><span class="nav-num">ℹ️</span> Tentang Aplikasi</button>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1 id="pageTitle">Beranda — Selamat Datang di TREE LAB</h1>
+      <p id="pageSub">Aplikasi Interaktif untuk mempelajari konsep dan algoritma pada Pohon (Tree)</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-pdf" onclick="window.print()">🖨️ Print PDF</button>
+    </div>
+  </header>
+
+  <!-- ==================== 0. BERANDA ==================== -->
+  <section id="page-beranda" class="page active">
+    <div class="hero">
+      <div>
+        <span style="background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700;">Pertemuan ke-13 (Topik Akhir)</span>
+        <h2 style="margin-top:8px;">Selamat Datang di TREE LAB</h2>
+        <p>Eksplorasi Pohon, Traversal, Binary Search Tree (BST), Huffman Coding, dan Lowest Common Ancestor (LCA) secara visual dan interaktif.</p>
+        <ul class="goal-list">
+          <li>✅ Memahami konsep dan terminologi pohon.</li>
+          <li>✅ Menerapkan traversal preorder, inorder, dan postorder.</li>
+          <li>✅ Membangun dan mengelola Binary Search Tree (BST).</li>
+          <li>✅ Menerapkan Huffman Coding untuk kompresi data.</li>
+          <li>✅ Menentukan Lowest Common Ancestor (LCA).</li>
+        </ul>
+      </div>
+      <div style="background:rgba(255,255,255,0.96); border-radius:14px; padding:12px; color:#1e293b;">
+        <div style="font-size:12px; font-weight:800; color:#4338ca; text-align:center; margin-bottom:4px;">Pratinjau Struktur BST &amp; Traversal</div>
+        <div id="heroSvg"></div>
+        <div style="display:flex; justify-content:space-around; font-size:11px; font-weight:700; color:#475569; margin-top:4px;">
+          <span>Preorder: 50-30-20-40-70...</span>
+          <span>Inorder: 20-30-40-50...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📚 Menu Utama Aplikasi</div>
+      </div>
+      <div class="grid-3">
+        <div class="menu-card" onclick="navTo('konsep')">
+          <div>
+            <span class="menu-card-num">Modul 01</span>
+            <h3>1. Konsep Pohon</h3>
+            <p>Definisi, terminologi (Root, Node, Edge, Leaf, Level, Height), dan sifat-sifat pohon.</p>
+          </div>
+          <span class="menu-card-link">Eksplorasi &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('binary')">
+          <div>
+            <span class="menu-card-num">Modul 02</span>
+            <h3>2. Binary Tree</h3>
+            <p>Struktur node (Left, Data, Right), jenis pohon biner, dan pembangun pohon interaktif.</p>
+          </div>
+          <span class="menu-card-link">Pelajari &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('traversal')">
+          <div>
+            <span class="menu-card-num">Modul 03</span>
+            <h3>3. Traversal (Pre, In, Post)</h3>
+            <p>Menelusuri pohon dengan animasi langkah demi langkah Preorder, Inorder, dan Postorder.</p>
+          </div>
+          <span class="menu-card-link">Coba Traversal &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('bst')">
+          <div>
+            <span class="menu-card-num">Modul 04</span>
+            <h3>4. Binary Search Tree (BST)</h3>
+            <p>Membangun, menyisipkan (Insert), mencari (Search), dan menghapus (Delete) node pada BST.</p>
+          </div>
+          <span class="menu-card-link">Praktik BST &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('huffman')">
+          <div>
+            <span class="menu-card-num">Modul 05</span>
+            <h3>5. Huffman Coding</h3>
+            <p>Membuat pohon frekuensi, kode biner variabel, kompresi (Encode), dan dekompresi (Decode).</p>
+          </div>
+          <span class="menu-card-link">Encode / Decode &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('lca')">
+          <div>
+            <span class="menu-card-num">Modul 06</span>
+            <h3>6. LCA (Lowest Common Ancestor)</h3>
+            <p>Menentukan leluhur bersama terendah dari dua simpul dan menyorot jalur ke akar.</p>
+          </div>
+          <span class="menu-card-link">Cari LCA &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="navTo('challenge')" style="grid-column: 1 / -1; background:linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%);">
+          <div>
+            <span class="menu-card-num">Modul 07 — Proyek Akhir</span>
+            <h3>7. Challenge (Tantangan Integratif)</h3>
+            <p>Latihan terintegrasi berbasis studi kasus nyata (Manajemen File, Pencarian Data BST, Kompresi Pesan Huffman, dan Rute Terpendek LCA) lengkap dengan simulasi interaktif &amp; lembar kerja cetak PDF.</p>
+          </div>
+          <span class="menu-card-link">Mulai Challenge &rarr;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧭 Alur Pembelajaran (Learning Flow)</div>
+      </div>
+      <div class="flow-bar">
+        <div class="flow-step"><span class="flow-tag">1. Basic</span><h4>Konsep &amp; Terminologi</h4><p style="font-size:12px;color:var(--muted);margin-top:4px;">Pengenalan graf asiklik &amp; komponen pohon.</p></div>
+        <div class="flow-step"><span class="flow-tag">2. Intermediate</span><h4>Binary Tree &amp; Traversal</h4><p style="font-size:12px;color:var(--muted);margin-top:4px;">Representasi biner &amp; urutan penelusuran.</p></div>
+        <div class="flow-step"><span class="flow-tag">3. Applied</span><h4>BST &amp; Huffman Coding</h4><p style="font-size:12px;color:var(--muted);margin-top:4px;">Pencarian cepat O(log n) &amp; kompresi data.</p></div>
+        <div class="flow-step"><span class="flow-tag">4. Challenge</span><h4>LCA &amp; Studi Kasus</h4><p style="font-size:12px;color:var(--muted);margin-top:4px;">Analisis hierarki &amp; pemecahan kasus terpadu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. KONSEP POHON ==================== -->
+  <section id="page-konsep" class="page">
+    <div class="subtabs">
+      <button class="subtab-btn active" onclick="switchSubtab('konsep', 'term', this)">Terminologi</button>
+      <button class="subtab-btn" onclick="switchSubtab('konsep', 'sifat', this)">Sifat &amp; Rumus</button>
+      <button class="subtab-btn" onclick="switchSubtab('konsep', 'nyata', this)">Contoh Nyata</button>
+      <button class="subtab-btn" onclick="switchSubtab('konsep', 'latihan', this)">Latihan</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📖 Pengertian &amp; Karakteristik Pohon</div></div>
+          <p style="font-size:13.5px; line-height:1.6; margin-bottom:10px;">
+            <strong>Pohon (Tree)</strong> adalah graf tak berarah yang <strong>terhubung</strong> dan <strong>tidak memiliki siklus (acyclic)</strong> serta memiliki struktur hierarkis.
+          </p>
+          <ul style="padding-left:18px; font-size:13px; line-height:1.7; color:#334155;">
+            <li><strong>Terhubung:</strong> Semua simpul saling terhubung melalui lintasan unik.</li>
+            <li><strong>Tanpa Siklus (Acyclic):</strong> Tidak ada lintasan tertutup.</li>
+            <li><strong>Rumus Sisi:</strong> Untuk n simpul, jumlah sisi selalu <strong>m = n - 1</strong>.</li>
+            <li>Memiliki satu simpul khusus paling atas sebagai <strong>Root (akar)</strong>.</li>
+          </ul>
+        </div>
+
+        <div id="konsep-term" class="konsep-sub card">
+          <div class="card-header"><div class="card-title">🏷️ Terminologi Penting (Klik Simpul pada Gambar!)</div></div>
+          <table>
+            <tr><th>Istilah</th><th>Penjelasan &amp; Contoh pada Diagram</th></tr>
+            <tr><td><strong>Root (Akar)</strong></td><td>Simpul paling atas tanpa parent: <strong>A</strong> (Level 0).</td></tr>
+            <tr><td><strong>Node (Simpul)</strong></td><td>Elemen penyusun pohon: <strong>A, B, C, D, E, F, G</strong> (n = 7).</td></tr>
+            <tr><td><strong>Edge (Sisi)</strong></td><td>Garis penghubung antar simpul (m = 6 = n - 1).</td></tr>
+            <tr><td><strong>Parent &amp; Child</strong></td><td><strong>A</strong> adalah parent dari <strong>B</strong> dan <strong>C</strong>; B &amp; C adalah child dari A.</td></tr>
+            <tr><td><strong>Sibling</strong></td><td>Simpul dengan parent yang sama: <strong>B &amp; C</strong>, <strong>D &amp; E</strong>, <strong>F &amp; G</strong>.</td></tr>
+            <tr><td><strong>Leaf (Daun)</strong></td><td>Simpul tanpa anak (simpul luar): <strong>D, E, F, G</strong>.</td></tr>
+            <tr><td><strong>Level &amp; Height</strong></td><td>A di Level 0, B–C di Level 1, D–G di Level 2. <strong>Height = 2</strong>.</td></tr>
+          </table>
+        </div>
+
+        <div id="konsep-sifat" class="konsep-sub card" style="display:none;">
+          <div class="card-header"><div class="card-title">📐 Sifat Matematis &amp; Rumus Pohon</div></div>
+          <ul style="padding-left:18px; font-size:13.5px; line-height:1.8;">
+            <li><strong>Jumlah Sisi:</strong> m = n - 1 (untuk n = 7, maka m = 6).</li>
+            <li><strong>Lintasan Tunggal:</strong> Setiap pasang simpul dihubungkan oleh tepat satu lintasan sederhana.</li>
+            <li><strong>Penambahan 1 Sisi:</strong> Menambahkan satu sisi di antara dua simpul mana pun akan membentuk tepat satu sirkuit/siklus.</li>
+            <li><strong>Penghapusan 1 Sisi:</strong> Menghapus satu sisi mana pun akan membuat pohon terputus menjadi 2 komponen.</li>
+          </ul>
+        </div>
+
+        <div id="konsep-nyata" class="konsep-sub card" style="display:none;">
+          <div class="card-header"><div class="card-title">🌍 Contoh Penerapan Pohon di Informatika</div></div>
+          <ul style="padding-left:18px; font-size:13.5px; line-height:1.8;">
+            <li><strong>Sistem Direktori File (Folder):</strong> Root <code>C:/</code> atau <code>/home</code> bercabang ke subfolder dan file (daun).</li>
+            <li><strong>DOM HTML pada Web:</strong> Tag <code>&lt;html&gt;</code> sebagai root, bercabang ke <code>&lt;head&gt;</code> dan <code>&lt;body&gt;</code>.</li>
+            <li><strong>Struktur Organisasi &amp; Silsilah:</strong> Hierarki jabatan perusahaan atau silsilah keluarga.</li>
+            <li><strong>Syntax Tree pada Kompilator:</strong> Mengurai ekspresi program menjadi struktur hierarki operasi.</li>
+          </ul>
+        </div>
+
+        <div id="konsep-latihan" class="konsep-sub card" style="display:none;">
+          <div class="card-header"><div class="card-title">✍️ Latihan Cepat Konsep Pohon</div></div>
+          <p style="font-size:13px; margin-bottom:10px;">Sebuah pohon memiliki <strong>12 simpul</strong> dan tinggi <strong>3</strong>. Jawab pertanyaan berikut:</p>
+          <div style="display:grid; gap:10px; font-size:13px;">
+            <div>1. Berapa jumlah sisi (edge) pada pohon tersebut? <input type="number" id="latKonsep1" style="width:80px;"></div>
+            <div>2. Pada pohon A–G di samping, siapakah sibling dari simpul F? <input type="text" id="latKonsep2" style="width:80px;" placeholder="huruf"></div>
+            <div><button class="btn btn-primary" onclick="cekLatihanKonsep()">Periksa Jawaban</button></div>
+            <div id="hasilLatKonsep" style="font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🌲 Contoh Pohon (n = 7 simpul, m = 6 sisi)</div>
+          </div>
+          <div class="svg-stage">
+            <div id="konsepSvg" style="width:100%;"></div>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:var(--root-fill);border-color:var(--root-stroke);"></i>Root (Level 0)</span>
+              <span><i class="legend-dot" style="background:var(--internal-fill);border-color:var(--internal-stroke);"></i>Internal (Level 1)</span>
+              <span><i class="legend-dot" style="background:var(--leaf-fill);border-color:var(--leaf-stroke);"></i>Leaf / Daun (Level 2)</span>
+            </div>
+          </div>
+          <div id="konsepNodeInfo" class="info-box" style="margin-top:12px;">
+            💡 Klik salah satu simpul (A–G) pada diagram di atas untuk melihat detail <strong>Parent, Child, Sibling, dan Level</strong>-nya!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🗂️ Jenis-jenis Pohon (Sekilas)</div></div>
+          <div class="grid-2" style="font-size:12.5px;">
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>1. General Tree</strong><br><span style="color:var(--muted);">Jumlah anak tiap simpul tidak dibatasi.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>2. Binary Tree</strong><br><span style="color:var(--muted);">Setiap simpul maksimal memiliki 2 anak.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>3. Full Binary Tree</strong><br><span style="color:var(--muted);">Setiap simpul memiliki 0 atau 2 anak.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>4. Binary Search Tree</strong><br><span style="color:var(--muted);">Anak kiri &lt; parent &lt; anak kanan.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. BINARY TREE ==================== -->
+  <section id="page-binary" class="page">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🌿 Pengertian &amp; Struktur Node Binary Tree</div></div>
+          <p style="font-size:13.5px; line-height:1.6;">
+            <strong>Binary Tree (Pohon Biner)</strong> adalah pohon berakar di mana setiap simpul memiliki <strong>paling banyak dua anak</strong>, yaitu anak kiri (<em>left child</em>) dan anak kanan (<em>right child</em>).
+          </p>
+          <div style="text-align:center;">
+            <div class="node-struct">
+              <div class="ptr">Left</div>
+              <div class="dat">Data</div>
+              <div class="ptr">Right</div>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">Representasi Node dalam Memori (Pointer Kiri, Nilai Data, Pointer Kanan)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 4 Jenis Binary Tree</div></div>
+          <div class="grid-2" style="font-size:12.5px;">
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>1. General Binary Tree</strong><br><span style="color:var(--muted);">Setiap simpul memiliki &le; 2 anak.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>2. Full Binary Tree</strong><br><span style="color:var(--muted);">Setiap simpul memiliki tepat 0 atau 2 anak.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>3. Complete Binary Tree</strong><br><span style="color:var(--muted);">Semua level penuh kecuali level terakhir terisi dari kiri.</span>
+            </div>
+            <div style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+              <strong>4. Perfect Binary Tree</strong><br><span style="color:var(--muted);">Semua simpul internal punya 2 anak &amp; semua daun di level sama.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛠️ Bangun Binary Tree (Level-Order)</div></div>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Masukkan label simpul dipisahkan koma. Gunakan tanda <code>-</code> untuk posisi anak yang kosong.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="text" id="binaryInput" value="A,B,C,D,E,-,F" style="flex:1; min-width:180px;">
+            <button class="btn btn-primary" onclick="buildCustomBinaryTree()">Bangun Tree</button>
+            <button class="btn" onclick="document.getElementById('binaryInput').value='A,B,C,D,E,F,G';buildCustomBinaryTree();">Perfect Tree</button>
+          </div>
+          <table>
+            <tr><th>Informasi Tree</th><th>Nilai</th></tr>
+            <tr><td>Jumlah Simpul (n)</td><td id="binStatNodes">6</td></tr>
+            <tr><td>Jumlah Sisi (m = n - 1)</td><td id="binStatEdges">5</td></tr>
+            <tr><td>Tinggi (Height)</td><td id="binStatHeight">2</td></tr>
+            <tr><td>Rentang Level</td><td id="binStatLevel">0 – 2</td></tr>
+            <tr><td>Klasifikasi Jenis</td><td id="binStatType">General Binary Tree</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🖼️ Visualisasi Binary Tree</div></div>
+        <div class="svg-stage" style="min-height:360px;">
+          <div id="binarySvg" style="width:100%;"></div>
+        </div>
+        <div class="insight-box" style="margin-top:12px;">
+          <strong>Catatan:</strong> Pada contoh default <code>A,B,C,D,E,-,F</code>, simpul C tidak memiliki anak kiri (<code>-</code>), melainkan langsung memiliki anak kanan <strong>F</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. TRAVERSAL ==================== -->
+  <section id="page-traversal" class="page">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔄 Konsep &amp; Jenis Traversal Binary Tree</div></div>
+          <p style="font-size:13.5px; line-height:1.55; margin-bottom:10px;">
+            <strong>Traversal</strong> adalah proses mengunjungi setiap simpul pada pohon tepat satu kali dengan urutan tertentu:
+          </p>
+          <table>
+            <tr><th>Jenis Traversal</th><th>Aturan Urutan</th><th>Hasil Pohon Saat Ini</th></tr>
+            <tr><td><strong>Preorder (DLR)</strong></td><td><strong>Root</strong> &rarr; Left &rarr; Right</td><td><code id="travTablePre">A - B - D - E - C - F</code></td></tr>
+            <tr><td><strong>Inorder (LDR)</strong></td><td>Left &rarr; <strong>Root</strong> &rarr; Right</td><td><code id="travTableIn">D - B - E - A - C - F</code></td></tr>
+            <tr><td><strong>Postorder (LRD)</strong></td><td>Left &rarr; Right &rarr; <strong>Root</strong></td><td><code id="travTablePost">D - E - B - F - C - A</code></td></tr>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛠️ Input Pohon Kustom untuk Simulasi &amp; Latihan</div></div>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Ubah struktur pohon (format <em>level-order</em> dipisah koma, gunakan <code>-</code> untuk cabang kosong) lalu klik <strong>Terapkan Pohon</strong>:</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <input type="text" id="travCustomInput" value="A,B,C,D,E,-,F" placeholder="Contoh: 1,2,3,4,5,-,6" style="flex:1; min-width:180px;">
+            <button class="btn btn-primary" onclick="applyCustomTraversalTree()">🌳 Terapkan Pohon</button>
+            <button class="btn" onclick="presetTravTree('A,B,C,D,E,-,F')">Default (A–F)</button>
+            <button class="btn" onclick="presetTravTree('1,2,3,4,5,-,6')">Pohon Latihan (1–6)</button>
+          </div>
+          <div id="travCustomMsg" style="font-size:12px; color:#15803d; font-weight:600;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎬 Kontrol Animasi Traversal</div></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <select id="travMode" onchange="resetTraversal()">
+              <option value="preorder">Preorder (DLR: Root → Left → Right)</option>
+              <option value="inorder">Inorder (LDR: Left → Root → Right)</option>
+              <option value="postorder">Postorder (LRD: Left → Right → Root)</option>
+            </select>
+            <button class="btn btn-primary" onclick="startTraversalAnim()">▶️ Mulai Animasi</button>
+            <button class="btn" onclick="stepTraversalAnim()">⏭️ Step</button>
+            <button class="btn" onclick="resetTraversal()">🔄 Reset</button>
+          </div>
+          <div id="travStepLabel" class="info-box" style="margin-bottom:10px;">Pilih jenis traversal lalu tekan <strong>Mulai Animasi</strong> atau <strong>Step</strong>.</div>
+          <div style="font-size:12.5px; font-weight:700; color:var(--muted);">Urutan Kunjungan:</div>
+          <div id="travSeqBox" class="pill-seq"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🧩 Coba Sendiri (Latihan Interaktif Traversal)</div></div>
+          <p style="font-size:13px; margin-bottom:10px;">
+            Tuliskan urutan <strong>Preorder</strong>, <strong>Inorder</strong>, dan <strong>Postorder</strong> dari pohon yang sedang tampil di diagram sebelah kanan (pisahkan dengan tanda hubung <code>-</code>), atau klik tombol soal acak untuk berlatih!
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn" onclick="loadRandomTravQuiz()">🎲 Muat Pohon Soal Baru</button>
+            <button class="btn" onclick="presetTravTree('1,2,3,4,5,-,6')">📌 Soal Standar (1–6)</button>
+          </div>
+          <div style="display:grid; gap:9px; font-size:13px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="width:125px; font-weight:700;">Preorder (DLR):</label>
+              <input type="text" id="tryPreorder" placeholder="contoh: A-B-D-E-C-F" style="flex:1;">
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="width:125px; font-weight:700;">Inorder (LDR):</label>
+              <input type="text" id="tryInorder" placeholder="contoh: D-B-E-A-C-F" style="flex:1;">
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="width:125px; font-weight:700;">Postorder (LRD):</label>
+              <input type="text" id="tryPostorder" placeholder="contoh: D-E-B-F-C-A" style="flex:1;">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button class="btn btn-success" onclick="cekLatihanTraversal()">✅ Cek Jawaban Traversal</button>
+              <button class="btn" onclick="tampilkanKunciTraversal()">👁️ Lihat Kunci Jawaban</button>
+              <button class="btn" onclick="bersihkanLatihanTraversal()">🧹 Bersihkan Input</button>
+            </div>
+            <div id="hasilLatTrav" style="font-weight:700; margin-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🖥️ Visualisasi Animasi Penelusuran</div></div>
+        <div class="svg-stage" style="min-height:360px;">
+          <div id="travSvg" style="width:100%;"></div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--active-fill);border-color:var(--active-stroke);"></i>Sedang Dikunjungi</span>
+            <span><i class="legend-dot" style="background:#bbf7d0;border-color:#15803d;"></i>Sudah Dikunjungi</span>
+          </div>
+        </div>
+        <div class="insight-box" style="margin-top:12px;">
+          <strong>Tips Latihan:</strong> Anda bisa mengganti pohon pada kotak <em>Input Pohon Kustom</em> di sebelah kiri, lalu menebak hasil Preorder/Inorder/Postorder pada kotak <em>Coba Sendiri</em> sebelum menekan <strong>Mulai Animasi</strong> untuk mencocokkannya!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. BINARY SEARCH TREE ==================== -->
+  <section id="page-bst" class="page">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔍 Konsep &amp; Sifat Binary Search Tree (BST)</div></div>
+          <p style="font-size:13.5px; line-height:1.6; margin-bottom:8px;">
+            <strong>Binary Search Tree (BST)</strong> adalah pohon biner terurut dengan aturan:
+          </p>
+          <ul style="padding-left:18px; font-size:13px; line-height:1.7;">
+            <li>Semua nilai pada <strong>subtree kiri &lt; nilai parent</strong>.</li>
+            <li>Semua nilai pada <strong>subtree kanan &gt; nilai parent</strong>.</li>
+            <li>Kompleksitas pencarian rata-rata sangat cepat: <strong>O(log n)</strong>.</li>
+            <li>Traversal <strong>Inorder</strong> pada BST selalu menghasilkan data <strong>terurut menaik (ascending)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚙️ Operasi Interaktif pada BST</div></div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:4px;">Bangun BST dari Daftar Angka (pisahkan koma):</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="bstBulkInput" value="50,30,70,20,40,60,80" style="flex:1;">
+              <button class="btn btn-primary" onclick="buildBSTFromInput()">Bangun BST</button>
+              <button class="btn" onclick="resetBSTDefault()">Reset</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+            <input type="number" id="bstValInput" placeholder="Nilai node (mis. 65)" style="width:155px;">
+            <button class="btn btn-success" onclick="bstInsertOp()">+ Insert</button>
+            <button class="btn btn-primary" onclick="bstSearchOp()">🔍 Search</button>
+            <button class="btn btn-danger" onclick="bstDeleteOp()">🗑️ Delete</button>
+          </div>
+
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+            <strong>Contoh Operasi Cepat:</strong>
+            <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="quickBst('insert', 65)">Insert 65</button>
+            <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="quickBst('search', 40)">Search 40</button>
+            <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="quickBst('delete', 20)">Delete 20</button>
+          </div>
+
+          <div id="bstStatusBox" class="info-box">Siap melakukan operasi Insert, Search, atau Delete pada BST.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Hasil Traversal BST Saat Ini</div></div>
+          <table>
+            <tr><th>Traversal</th><th>Urutan Output</th></tr>
+            <tr><td><strong>Preorder (DLR)</strong></td><td id="bstPreOut">-</td></tr>
+            <tr><td><strong>Inorder (LDR) — Terurut!</strong></td><td id="bstInOut" style="font-weight:700;color:#15803d;">-</td></tr>
+            <tr><td><strong>Postorder (LRD)</strong></td><td id="bstPostOut">-</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🌳 Visualisasi BST</div></div>
+        <div class="svg-stage" style="min-height:370px;">
+          <div id="bstSvg" style="width:100%;"></div>
+        </div>
+        <div class="insight-box" style="margin-top:12px;">
+          <strong>Insight Penting:</strong> Perhatikan hasil <strong>Inorder Traversal</strong> di samping kiri—apa pun urutan angka yang dimasukkan, hasilnya selalu terurut dari kecil ke besar!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. HUFFMAN CODING ==================== -->
+  <section id="page-huffman" class="page">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🗜️ Konsep &amp; Algoritma Huffman Coding</div></div>
+          <p style="font-size:13.5px; line-height:1.6; margin-bottom:8px;">
+            <strong>Huffman Coding</strong> adalah algoritma kompresi data <em>lossless</em> yang membentuk kode biner variabel (<em>prefix code</em>) berdasarkan frekuensi kemunculan karakter.
+          </p>
+          <ol style="padding-left:18px; font-size:13px; line-height:1.7;">
+            <li>Hitung frekuensi kemunculan setiap karakter.</li>
+            <li>Gabungkan dua simpul berfrekuensi terkecil berulang kali hingga membentuk pohon Huffman.</li>
+            <li>Beri label cabang kiri = <strong>0</strong> dan cabang kanan = <strong>1</strong>.</li>
+            <li>Karakter dengan frekuensi tertinggi mendapat kode biner paling pendek.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">⌨️ Input Teks &amp; Latihan Cepat</div></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="text" id="huffInput" value="BANANA" maxlength="24" style="flex:1; text-transform:uppercase; font-weight:700;">
+            <button class="btn btn-primary" onclick="runHuffman()">⚡ Proses</button>
+            <button class="btn" onclick="setHuffSample('BANANA')">BANANA</button>
+            <button class="btn" onclick="setHuffSample('KAMPUS')">KAMPUS</button>
+            <button class="btn" onclick="setHuffSample('POLINES')">POLINES</button>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">1. Frekuensi &amp; Peluang</div>
+              <table id="huffFreqTable"></table>
+            </div>
+            <div>
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">3. Kode Biner Huffman</div>
+              <table id="huffCodeTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔐 Hasil Encode &amp; Decode</div></div>
+          <div style="font-size:13px; display:grid; gap:8px;">
+            <div><strong>Encode (Kompresi):</strong><br><code id="huffEncoded" style="display:block;background:#f1f5f9;padding:8px;border-radius:6px;word-break:break-all;font-size:13.5px;color:#1e1b4b;margin-top:4px;"></code></div>
+            <div><strong>Decode (Dekompresi kembali):</strong> <span id="huffDecoded" style="font-weight:800;color:#16a34a;"></span></div>
+            <div id="huffEfficiency" class="insight-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🌲 2. Pohon Huffman (Cabang Kiri = 0, Kanan = 1)</div></div>
+        <div class="svg-stage" style="min-height:380px;">
+          <div id="huffSvg" style="width:100%;"></div>
+        </div>
+        <div class="info-box" style="margin-top:12px;">
+          💡 <strong>Latihan Cepat:</strong> Klik tombol <code>KAMPUS</code> atau <code>POLINES</code>, atau ketik nama Anda sendiri untuk mengamati perubahan struktur pohon dan penghematan bit!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. LCA ==================== -->
+  <section id="page-lca" class="page">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🧬 Konsep Lowest Common Ancestor (LCA)</div></div>
+          <p style="font-size:13.5px; line-height:1.6; margin-bottom:8px;">
+            <strong>Lowest Common Ancestor (LCA)</strong> adalah simpul leluhur (<em>ancestor</em>) terendah yang dimiliki bersama oleh dua simpul u dan v pada sebuah pohon.
+          </p>
+          <ol style="padding-left:18px; font-size:13px; line-height:1.7;">
+            <li>Temukan jalur (<em>path</em>) dari masing-masing simpul menuju akar (Root).</li>
+            <li>Bandingkan kedua jalur untuk menemukan simpul-simpul leluhur bersama.</li>
+            <li>Pilih simpul bersama yang paling dalam (terdekat dengan kedua simpul) sebagai <strong>LCA</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎯 Pilih Dua Simpul (atau Klik Langsung pada Diagram)</div></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+            <div>
+              <label style="font-size:12px;font-weight:700;">Node 1:</label>
+              <select id="lcaNode1" onchange="computeLCA()">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="35">35</option>
+                <option value="50">50</option>
+                <option value="40">40</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;">Node 2:</label>
+              <select id="lcaNode2" onchange="computeLCA()">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="35">35</option>
+                <option value="50">50</option>
+                <option value="40">40</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="computeLCA()">🔍 Cari LCA</button>
+            <button class="btn" onclick="setLCAPair(10,25)">Reset (10, 25)</button>
+          </div>
+
+          <div id="lcaResultBox" class="insight-box" style="margin-bottom:12px;"></div>
+
+          <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Contoh Pasangan &amp; Latihan Cepat (Klik untuk Menguji):</div>
+          <table>
+            <tr><th>Node 1</th><th>Node 2</th><th>LCA</th><th>Aksi</th></tr>
+            <tr><td>10</td><td>25</td><td><strong>20</strong></td><td><button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="setLCAPair(10,25)">Visualisasikan</button></td></tr>
+            <tr><td>10</td><td>35</td><td><strong>30</strong></td><td><button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="setLCAPair(10,35)">Visualisasikan</button></td></tr>
+            <tr><td>35</td><td>50</td><td><strong>40</strong></td><td><button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="setLCAPair(35,50)">Visualisasikan</button></td></tr>
+            <tr><td>25</td><td>50</td><td><strong>30</strong></td><td><button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="setLCAPair(25,50)">Visualisasikan</button></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🗺️ Visualisasi Jalur &amp; Simpul LCA</div></div>
+        <div class="svg-stage" style="min-height:370px;">
+          <div id="lcaSvg" style="width:100%;"></div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--active-fill);border-color:var(--active-stroke);"></i>Simpul LCA</span>
+            <span><i class="legend-dot" style="background:#bae6fd;border-color:#4f46e5;"></i>Jalur Node 1 &amp; 2</span>
+            <span><i class="legend-dot" style="background:var(--leaf-fill);border-color:var(--leaf-stroke);"></i>Simpul Lain</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. CHALLENGE ==================== -->
+  <section id="page-challenge" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏆 Tantangan Integratif (Studi Kasus Proyek Akhir)</div>
+      </div>
+      <p style="font-size:13.5px; line-height:1.6; margin-bottom:14px;">
+        <strong>Tujuan Challenge:</strong> Menerapkan seluruh konsep Tree (Pohon, Binary Tree, Traversal, BST, Huffman, dan LCA) untuk menyelesaikan masalah nyata dalam satu proyek terpadu. Klik salah satu studi kasus di bawah ini untuk memunculkan <strong>Simulator &amp; Eksekutor Kasus Interaktif</strong>:
+      </p>
+
+      <div class="grid-4">
+        <div class="menu-card" onclick="selectCase(1)" style="border-width:2px;" id="caseCard1">
+          <div>
+            <span class="menu-card-num">Studi Kasus 1</span>
+            <h3>📁 Manajemen File (Pohon Direktori)</h3>
+            <p>Modelkan struktur folder proyek perangkat lunak, tentukan urutan traversal (Preorder/Postorder), dan analisis LCA antar dua file.</p>
+          </div>
+          <span class="menu-card-link">Eksekusi Kasus 1 &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="selectCase(2)" style="border-width:2px;" id="caseCard2">
+          <div>
+            <span class="menu-card-num">Studi Kasus 2</span>
+            <h3>🔎 Pencarian Data (BST)</h3>
+            <p>Bangun Binary Search Tree dari dataset NIM/kode barang, lakukan operasi pencarian, penyisipan, dan penghapusan node.</p>
+          </div>
+          <span class="menu-card-link">Eksekusi Kasus 2 &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="selectCase(3)" style="border-width:2px;" id="caseCard3">
+          <div>
+            <span class="menu-card-num">Studi Kasus 3</span>
+            <h3>📩 Kompresi Pesan (Huffman Coding)</h3>
+            <p>Buat pohon &amp; kode Huffman dari suatu pesan teks panjang, hitung total panjang bit, dan bandingkan rasio efisiensinya.</p>
+          </div>
+          <span class="menu-card-link">Eksekusi Kasus 3 &rarr;</span>
+        </div>
+        <div class="menu-card" onclick="selectCase(4)" style="border-width:2px;" id="caseCard4">
+          <div>
+            <span class="menu-card-num">Studi Kasus 4</span>
+            <h3>🛣️ Rute Terpendek (LCA &amp; Analisis Pohon)</h3>
+            <p>Modelkan topologi jaringan kampus/router berbentuk pohon, tentukan LCA dari beberapa pasang simpul dan jarak rute terpendek.</p>
+          </div>
+          <span class="menu-card-link">Eksekusi Kasus 4 &rarr;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL SIMULATOR EKSEKUSI STUDI KASUS -->
+    <div class="card" id="challengeWorkbench" style="border: 2px solid #c7d2fe; background: #fafbff;">
+      <div class="card-header">
+        <div class="card-title" id="workbenchTitle">⚡ Eksekutor &amp; Simulator Studi Kasus 1: Manajemen File</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="executeChallengeCase()">▶️ Jalankan Analisis Studi Kasus</button>
+          <button class="btn btn-success" onclick="copyResultToReport()">📋 Salin Hasil ke Laporan</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div id="workbenchControls" style="display:grid; gap:10px; font-size:13px;"></div>
+          <div id="workbenchOutput" class="info-box" style="margin-top:12px;">
+            Klik tombol <strong>Jalankan Analisis Studi Kasus</strong> untuk melihat pemodelan pohon dan hasil perhitungan algoritmanya!
+          </div>
+        </div>
+        <div class="svg-stage" style="min-height:290px;">
+          <div id="challengeSvg" style="width:100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📝 Lembar Kerja Proyek Mahasiswa (Siap Cetak PDF)</div></div>
+        <div style="display:grid; gap:10px; font-size:13px;">
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label style="font-weight:700;display:block;margin-bottom:3px;">Nama / Kelompok:</label>
+              <input type="text" id="repGroup" placeholder="Contoh: Kelompok 1 - TI 2A" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-weight:700;display:block;margin-bottom:3px;">Studi Kasus Terpilih:</label>
+              <select id="selectedCaseSelect" onchange="selectCase(parseInt(this.value,10))" style="width:100%;">
+                <option value="1">1. Manajemen File (Pohon Direktori)</option>
+                <option value="2">2. Pencarian Data (BST)</option>
+                <option value="3">3. Kompresi Pesan (Huffman Coding)</option>
+                <option value="4">4. Rute Terpendek (LCA &amp; Analisis Pohon)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-weight:700;display:block;margin-bottom:3px;">1. Pemodelan Pohon &amp; Input Data:</label>
+            <textarea id="repModel" rows="2" placeholder="Tuliskan himpunan simpul, sisi, atau teks input yang dimodelkan..." style="width:100%;"></textarea>
+          </div>
+          <div>
+            <label style="font-weight:700;display:block;margin-bottom:3px;">2. Hasil Proses Algoritma (Traversal / BST / Huffman / LCA):</label>
+            <textarea id="repProcess" rows="4" placeholder="Tuliskan langkah perhitungan dan hasil output algoritma..." style="width:100%;"></textarea>
+          </div>
+          <div>
+            <label style="font-weight:700;display:block;margin-bottom:3px;">3. Kesimpulan &amp; Insight:</label>
+            <textarea id="repInsight" rows="2" placeholder="Tuliskan analisis efisiensi atau kesimpulan dari studi kasus..." style="width:100%;"></textarea>
+          </div>
+          <div>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ Cetak Laporan Studi Kasus (Print PDF)</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Rubrik Kriteria Penilaian</div></div>
+          <table>
+            <tr><th>Aspek Penilaian</th><th>Bobot</th><th>Indikator Output</th></tr>
+            <tr><td>Pemodelan pohon</td><td><strong>20%</strong></td><td>Struktur pohon akurat &amp; penjelasan terminologi jelas.</td></tr>
+            <tr><td>Penerapan algoritma</td><td><strong>40%</strong></td><td>Langkah Traversal / BST / Huffman / LCA tepat.</td></tr>
+            <tr><td>Visualisasi &amp; kejelasan hasil</td><td><strong>20%</strong></td><td>Diagram pohon rapi &amp; mudah dibaca.</td></tr>
+            <tr><td>Laporan &amp; kesimpulan (insight)</td><td><strong>20%</strong></td><td>Analisis tajam &amp; laporan terstruktur rapi.</td></tr>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🚀 Tantangan Plus (Opsional)</div></div>
+          <ul style="padding-left:18px; font-size:13px; line-height:1.7;">
+            <li>Buat aplikasi sederhana (web/desktop) untuk memvisualisasikan pohon dan prosesnya.</li>
+            <li>Tambahkan dataset sendiri yang lebih besar dan kembangkan fitur analisis tambahan (misalnya perbandingan waktu pencarian atau rasio kompresi).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TENTANG APLIKASI ==================== -->
+  <section id="page-tentang" class="page">
+    <div class="card">
+      <div class="card-header"><div class="card-title">ℹ️ Tentang Aplikasi TREE LAB</div></div>
+      <p style="font-size:14px; line-height:1.7; margin-bottom:12px;">
+        <strong>TREE LAB</strong> adalah media pembelajaran interaktif untuk mata kuliah <strong>Matematika Diskrit</strong> pada program studi <strong>Teknik Informatika</strong> dan <strong>Teknologi Rekayasa Komputer</strong> (Pertemuan ke-13 / Topik Akhir).
+      </p>
+      <ul style="padding-left:18px; font-size:13.5px; line-height:1.8;">
+        <li><strong>Cakupan Materi:</strong> Konsep &amp; Terminologi Pohon, Binary Tree, Tree Traversal (Preorder, Inorder, Postorder), Binary Search Tree (BST), Huffman Coding, Lowest Common Ancestor (LCA), dan Studi Kasus Integratif.</li>
+        <li><strong>Fitur Utama:</strong> Visualisasi pohon berbasis vektor SVG interaktif, simulasi animasi langkah demi langkah, uji coba input mandiri, serta dukungan ekspor cetak ke PDF pada setiap modul.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ==================== NAVIGATION ==================== */
+const pageMeta = {
+  beranda: ["Beranda — Selamat Datang di TREE LAB", "Aplikasi Interaktif untuk mempelajari konsep dan algoritma pada Pohon (Tree)"],
+  konsep: ["1. Konsep Pohon", "Definisi, terminologi (Root, Node, Edge, Leaf, Level, Height), dan sifat-sifat pohon"],
+  binary: ["2. Binary Tree", "Struktur node, jenis-jenis pohon biner, dan pembangun tree level-order"],
+  traversal: ["3. Traversal (Preorder, Inorder, Postorder)", "Simulasi penelusuran simpul pohon biner langkah demi langkah & latihan interaktif"],
+  bst: ["4. Binary Search Tree (BST)", "Praktik operasi Insert, Search, Delete, dan analisis traversal terurut"],
+  huffman: ["5. Huffman Coding", "Algoritma kompresi data lossless, pembentukan pohon frekuensi, dan encode/decode"],
+  lca: ["6. LCA (Lowest Common Ancestor)", "Menentukan leluhur bersama terendah dari dua simpul pada pohon"],
+  challenge: ["7. Challenge (Tantangan Integratif)", "Studi kasus proyek terpadu, simulator eksekusi & lembar kerja laporan siap cetak PDF"],
+  tentang: ["Tentang Aplikasi TREE LAB", "Informasi media pembelajaran Matematika Diskrit — Teknik Informatika & TRK"]
+};
+
+function showPage(id, btnEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageMeta[id][0];
+  document.getElementById('pageSub').textContent = pageMeta[id][1];
+}
+
+function navTo(id) {
+  const btns = document.querySelectorAll('.nav-btn');
+  const mapIdx = { beranda:0, konsep:1, binary:2, traversal:3, bst:4, huffman:5, lca:6, challenge:7, tentang:8 };
+  showPage(id, btns[mapIdx[id]]);
+}
+
+function switchSubtab(prefix, subId, btn) {
+  document.querySelectorAll('.' + prefix + '-sub').forEach(el => el.style.display = 'none');
+  document.getElementById(prefix + '-' + subId).style.display = 'block';
+  btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ==================== SVG TREE RENDERER HELPER ==================== */
+function renderTreeSVG(containerId, nodes, edges, options = {}) {
+  const w = options.width || 560;
+  const h = options.height || 310;
+  const r = options.radius || 22;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  
+  svg += `<path d="M 30 ${h-16} Q ${w/2} ${h-44} ${w-30} ${h-16} L ${w-30} ${h} L 30 ${h} Z" fill="#bbf7d0" opacity="0.55"/>`;
+
+  edges.forEach(e => {
+    const stroke = e.highlight ? '#4f46e5' : '#1e293b';
+    const sw = e.highlight ? 4 : 2.6;
+    svg += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    if (e.label !== undefined && e.label !== '') {
+      const mx = (e.x1 + e.x2) / 2 + (e.dx || 0);
+      const my = (e.y1 + e.y2) / 2 - 4;
+      svg += `<rect x="${mx-10}" y="${my-11}" width="20" height="16" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`;
+      svg += `<text x="${mx}" y="${my+1}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">${e.label}</text>`;
+    }
+  });
+
+  if (options.levelGuides) {
+    options.levelGuides.forEach(lg => {
+      svg += `<line x1="65" y1="${lg.y}" x2="${w-75}" y2="${lg.y}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1"/>`;
+      svg += `<text x="${w-68}" y="${lg.y+4}" font-size="11.5" font-weight="700" fill="#475569">${lg.text}</text>`;
+    });
+  }
+
+  nodes.forEach(n => {
+    let fill = '#e0f2fe', stroke = '#0284c7', textCol = '#0f172a';
+    if (n.role === 'root') { fill = '#f3e8ff'; stroke = '#9333ea'; }
+    if (n.role === 'leaf') { fill = '#dcfce7'; stroke = '#16a34a'; }
+    if (n.role === 'active') { fill = '#fde047'; stroke = '#ea580c'; }
+    if (n.role === 'visited') { fill = '#bbf7d0'; stroke = '#15803d'; }
+    if (n.role === 'path') { fill = '#bae6fd'; stroke = '#4f46e5'; }
+
+    const clickAttr = n.onClick ? `style="cursor:pointer" onclick="${n.onClick}"` : '';
+    svg += `<g ${clickAttr}>`;
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+    svg += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="${n.fontSize || 13.5}" font-weight="800" fill="${textCol}">${n.label}</text>`;
+    if (n.subLabel) {
+      svg += `<text x="${n.x}" y="${n.y + r + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">${n.subLabel}</text>`;
+    }
+    svg += `</g>`;
+  });
+
+  svg += `</svg>`;
+  document.getElementById(containerId).innerHTML = svg;
+}
+
+/* ==================== 0. HERO PREVIEW ==================== */
+function renderHeroPreview() {
+  const nodes = [
+    { x: 180, y: 36, label: '50', role: 'root' },
+    { x: 105, y: 98, label: '30', role: 'internal' },
+    { x: 255, y: 98, label: '70', role: 'internal' },
+    { x: 65,  y: 162, label: '20', role: 'leaf' },
+    { x: 145, y: 162, label: '40', role: 'leaf' },
+    { x: 215, y: 162, label: '60', role: 'leaf' },
+    { x: 295, y: 162, label: '80', role: 'leaf' }
+  ];
+  const edges = [
+    { x1:180, y1:36, x2:105, y2:98 }, { x1:180, y1:36, x2:255, y2:98 },
+    { x1:105, y1:98, x2:65, y2:162 }, { x1:105, y1:98, x2:145, y2:162 },
+    { x1:255, y1:98, x2:215, y2:162 }, { x1:255, y1:98, x2:295, y2:162 }
+  ];
+  renderTreeSVG('heroSvg', nodes, edges, { width: 360, height: 195, radius: 18 });
+}
+
+/* ==================== 1. KONSEP POHON ==================== */
+const konsepDetails = {
+  A: "Simpul <strong>A</strong> adalah <strong>Root (Akar)</strong> pada Level 0. Memiliki 2 child (B dan C), tidak memiliki parent.",
+  B: "Simpul <strong>B</strong> berada pada Level 1. Parent: A | Child: D dan E | Sibling: C.",
+  C: "Simpul <strong>C</strong> berada pada Level 1. Parent: A | Child: F dan G | Sibling: B.",
+  D: "Simpul <strong>D</strong> adalah <strong>Leaf (Daun)</strong> pada Level 2. Parent: B | Sibling: E | Tidak punya anak.",
+  E: "Simpul <strong>E</strong> adalah <strong>Leaf (Daun)</strong> pada Level 2. Parent: B | Sibling: D | Tidak punya anak.",
+  F: "Simpul <strong>F</strong> adalah <strong>Leaf (Daun)</strong> pada Level 2. Parent: C | Sibling: G | Tidak punya anak.",
+  G: "Simpul <strong>G</strong> adalah <strong>Leaf (Daun)</strong> pada Level 2. Parent: C | Sibling: F | Tidak punya anak."
+};
+
+function renderKonsepTree(selected = null) {
+  const nodes = [
+    { x: 260, y: 48, label: 'A', role: selected==='A'?'active':'root', onClick: "selectKonsepNode('A')" },
+    { x: 160, y: 138, label: 'B', role: selected==='B'?'active':'internal', onClick: "selectKonsepNode('B')" },
+    { x: 360, y: 138, label: 'C', role: selected==='C'?'active':'internal', onClick: "selectKonsepNode('C')" },
+    { x: 105, y: 232, label: 'D', role: selected==='D'?'active':'leaf', onClick: "selectKonsepNode('D')" },
+    { x: 215, y: 232, label: 'E', role: selected==='E'?'active':'leaf', onClick: "selectKonsepNode('E')" },
+    { x: 305, y: 232, label: 'F', role: selected==='F'?'active':'leaf', onClick: "selectKonsepNode('F')" },
+    { x: 415, y: 232, label: 'G', role: selected==='G'?'active':'leaf', onClick: "selectKonsepNode('G')" }
+  ];
+  const edges = [
+    { x1:260, y1:48, x2:160, y2:138 }, { x1:260, y1:48, x2:360, y2:138 },
+    { x1:160, y1:138, x2:105, y2:232 }, { x1:160, y1:138, x2:215, y2:232 },
+    { x1:360, y1:138, x2:305, y2:232 }, { x1:360, y1:138, x2:415, y2:232 }
+  ];
+  const levelGuides = [
+    { y: 48, text: 'Level 0 (Root)' },
+    { y: 138, text: 'Level 1' },
+    { y: 232, text: 'Level 2 (Leaf)' }
+  ];
+  renderTreeSVG('konsepSvg', nodes, edges, { width: 540, height: 285, levelGuides });
+}
+
+function selectKonsepNode(ch) {
+  renderKonsepTree(ch);
+  document.getElementById('konsepNodeInfo').innerHTML = "🔎 " + konsepDetails[ch];
+}
+
+function cekLatihanKonsep() {
+  const j1 = parseInt(document.getElementById('latKonsep1').value, 10);
+  const j2 = (document.getElementById('latKonsep2').value || '').trim().toUpperCase();
+  const ok1 = j1 === 11;
+  const ok2 = j2 === 'G';
+  document.getElementById('hasilLatKonsep').innerHTML =
+    (ok1 && ok2)
+      ? '<span style="color:#16a34a;">✅ Tepat sekali! Jumlah sisi m = 12 - 1 = 11, dan sibling dari F adalah G.</span>'
+      : `<span style="color:#dc2626;">❌ Belum tepat. Jawaban benar: Jumlah sisi = 11 (rumus n - 1), Sibling dari F = G.</span>`;
+}
+
+/* ==================== 2. BINARY TREE ==================== */
+function buildCustomBinaryTree() {
+  const raw = document.getElementById('binaryInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!raw.length || raw[0] === '-') return;
+
+  const nodes = [];
+  const edges = [];
+  const w = 560;
+  let maxLevel = 0;
+
+  function place(idx, level, x, span) {
+    if (idx >= raw.length || raw[idx] === '-') return null;
+    if (level > maxLevel) maxLevel = level;
+    const y = 45 + level * 78;
+    const leftIdx = 2 * idx + 1;
+    const rightIdx = 2 * idx + 2;
+    const hasLeft = leftIdx < raw.length && raw[leftIdx] !== '-';
+    const hasRight = rightIdx < raw.length && raw[rightIdx] !== '-';
+    const role = level === 0 ? 'root' : (!hasLeft && !hasRight ? 'leaf' : 'internal');
+    const cur = { idx, x, y, label: raw[idx], role, hasLeft, hasRight };
+    nodes.push(cur);
+
+    if (hasLeft) {
+      const child = place(leftIdx, level + 1, x - span, span / 2);
+      if (child) edges.push({ x1: x, y1: y, x2: child.x, y2: child.y });
+    }
+    if (hasRight) {
+      const child = place(rightIdx, level + 1, x + span, span / 2);
+      if (child) edges.push({ x1: x, y1: y, x2: child.x, y2: child.y });
+    }
+    return cur;
+  }
+
+  place(0, 0, w / 2, 130);
+  renderTreeSVG('binarySvg', nodes, edges, { width: w, height: Math.max(270, 90 + maxLevel * 85) });
+
+  const n = nodes.length;
+  const isFull = nodes.every(nd => (nd.hasLeft && nd.hasRight) || (!nd.hasLeft && !nd.hasRight));
+  const isPerfect = isFull && n === Math.pow(2, maxLevel + 1) - 1;
+  let tipe = 'General Binary Tree';
+  if (isPerfect) tipe = 'Perfect Binary Tree (juga Full & Complete)';
+  else if (isFull) tipe = 'Full Binary Tree';
+
+  document.getElementById('binStatNodes').textContent = n;
+  document.getElementById('binStatEdges').textContent = n - 1;
+  document.getElementById('binStatHeight').textContent = maxLevel;
+  document.getElementById('binStatLevel').textContent = `0 – ${maxLevel}`;
+  document.getElementById('binStatType').textContent = tipe;
+}
+
+/* ==================== 3. TRAVERSAL (DINAMIS + LATIHAN LENGKAP) ==================== */
+let travNodes = [];
+let travEdges = [];
+let travMaxLevel = 2;
+let travOrders = { preorder: [], inorder: [], postorder: [] };
+let travStep = -1;
+let travTimer = null;
+
+function buildTraversalData(levelOrderArr) {
+  const nodes = [];
+  const edges = [];
+  const w = 540;
+  let maxLvl = 0;
+
+  function place(idx, level, x, span) {
+    if (idx >= levelOrderArr.length || levelOrderArr[idx] === '-') return null;
+    if (level > maxLvl) maxLvl = level;
+    const y = 46 + level * 82;
+    const leftIdx = 2 * idx + 1;
+    const rightIdx = 2 * idx + 2;
+    const hasLeft = leftIdx < levelOrderArr.length && levelOrderArr[leftIdx] !== '-';
+    const hasRight = rightIdx < levelOrderArr.length && levelOrderArr[rightIdx] !== '-';
+    const baseRole = level === 0 ? 'root' : (!hasLeft && !hasRight ? 'leaf' : 'internal');
+    const nodeObj = { id: 'n' + idx, idx, x, y, label: levelOrderArr[idx], baseRole, left: null, right: null };
+    nodes.push(nodeObj);
+
+    if (hasLeft) {
+      nodeObj.left = place(leftIdx, level + 1, x - span, Math.max(32, span / 2));
+      if (nodeObj.left) edges.push({ x1: x, y1: y, x2: nodeObj.left.x, y2: nodeObj.left.y });
+    }
+    if (hasRight) {
+      nodeObj.right = place(rightIdx, level + 1, x + span, Math.max(32, span / 2));
+      if (nodeObj.right) edges.push({ x1: x, y1: y, x2: nodeObj.right.x, y2: nodeObj.right.y });
+    }
+    return nodeObj;
+  }
+
+  const rootObj = place(0, 0, w / 2, 125);
+  const pre = [], ino = [], post = [];
+  function walk(nd) {
+    if (!nd) return;
+    pre.push({ id: nd.id, label: nd.label });
+    walk(nd.left);
+    ino.push({ id: nd.id, label: nd.label });
+    walk(nd.right);
+    post.push({ id: nd.id, label: nd.label });
+  }
+  walk(rootObj);
+
+  travNodes = nodes;
+  travEdges = edges;
+  travMaxLevel = maxLvl;
+  travOrders = { preorder: pre, inorder: ino, postorder: post };
+
+  document.getElementById('travTablePre').textContent = pre.map(x => x.label).join(' - ');
+  document.getElementById('travTableIn').textContent = ino.map(x => x.label).join(' - ');
+  document.getElementById('travTablePost').textContent = post.map(x => x.label).join(' - ');
+}
+
+function applyCustomTraversalTree() {
+  const raw = document.getElementById('travCustomInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!raw.length || raw[0] === '-') {
+    document.getElementById('travCustomMsg').innerHTML = '<span style="color:#dc2626;">⚠️ Root pohon tidak boleh kosong (-).</span>';
+    return;
+  }
+  buildTraversalData(raw);
+  resetTraversal();
+  bersihkanLatihanTraversal();
+  document.getElementById('travCustomMsg').textContent = `✅ Pohon diperbarui (${travNodes.length} simpul). Silakan jalankan animasi atau kerjakan latihan!`;
+}
+
+function presetTravTree(str) {
+  document.getElementById('travCustomInput').value = str;
+  applyCustomTraversalTree();
+}
+
+const randomTravPresets = [
+  'P,Q,R,S,T,U,V',
+  '10,20,30,40,50,-,60',
+  'M,N,O,-,P,Q,R',
+  '8,4,12,2,6,10,14',
+  'K,L,M,N,-,O,P'
+];
+function loadRandomTravQuiz() {
+  const cur = document.getElementById('travCustomInput').value.trim();
+  const candidates = randomTravPresets.filter(p => p !== cur);
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  presetTravTree(pick);
+}
+
+function renderTraversalScene() {
+  const mode = document.getElementById('travMode').value;
+  const seq = travOrders[mode];
+  const visitedSet = new Set(travStep >= 0 ? seq.slice(0, travStep).map(x => x.id) : []);
+  const currentId = travStep >= 0 && travStep < seq.length ? seq[travStep].id : null;
+
+  const nodes = travNodes.map(n => ({
+    ...n,
+    role: n.id === currentId ? 'active' : (visitedSet.has(n.id) ? 'visited' : n.baseRole)
+  }));
+  renderTreeSVG('travSvg', nodes, travEdges, { width: 540, height: Math.max(285, 95 + travMaxLevel * 85) });
+
+  const box = document.getElementById('travSeqBox');
+  box.innerHTML = '';
+  seq.forEach((item, idx) => {
+    if (idx <= travStep) {
+      const span = document.createElement('span');
+      span.className = 'seq-item' + (idx === travStep ? ' current' : '');
+      span.textContent = item.label;
+      box.appendChild(span);
+    }
+  });
+
+  if (travStep >= 0 && travStep < seq.length) {
+    document.getElementById('travStepLabel').innerHTML = `<strong>Langkah ${travStep + 1} dari ${seq.length}:</strong> Kunjungi simpul <strong>${seq[travStep].label}</strong>`;
+  } else if (travStep >= seq.length && seq.length > 0) {
+    document.getElementById('travStepLabel').innerHTML = `✅ <strong>Selesai!</strong> Hasil ${mode.toUpperCase()}: <code>${seq.map(x => x.label).join(' - ')}</code>`;
+  }
+}
+
+function stepTraversalAnim() {
+  const mode = document.getElementById('travMode').value;
+  const max = travOrders[mode].length;
+  if (travStep < max) {
+    travStep++;
+    renderTraversalScene();
+  }
+  if (travStep >= max && travTimer) {
+    clearInterval(travTimer);
+    travTimer = null;
+  }
+}
+
+function startTraversalAnim() {
+  resetTraversal();
+  stepTraversalAnim();
+  travTimer = setInterval(stepTraversalAnim, 850);
+}
+
+function resetTraversal() {
+  if (travTimer) { clearInterval(travTimer); travTimer = null; }
+  travStep = -1;
+  document.getElementById('travStepLabel').innerHTML = 'Pilih jenis traversal lalu tekan <strong>Mulai Animasi</strong> atau <strong>Step</strong>.';
+  renderTraversalScene();
+}
+
+function normalizeSeqInput(str) {
+  return (str || '').trim().toUpperCase().split(/[\s,\-]+/).filter(Boolean).join('-');
+}
+
+function cekLatihanTraversal() {
+  const expectedPre = travOrders.preorder.map(x => x.label.toUpperCase()).join('-');
+  const expectedIn = travOrders.inorder.map(x => x.label.toUpperCase()).join('-');
+  const expectedPost = travOrders.postorder.map(x => x.label.toUpperCase()).join('-');
+
+  const userPre = normalizeSeqInput(document.getElementById('tryPreorder').value);
+  const userIn = normalizeSeqInput(document.getElementById('tryInorder').value);
+  const userPost = normalizeSeqInput(document.getElementById('tryPostorder').value);
+
+  if (!userPre && !userIn && !userPost) {
+    document.getElementById('hasilLatTrav').innerHTML = '<span style="color:#d97706;">⚠️ Silakan isi minimal satu kotak jawaban terlebih dahulu.</span>';
+    return;
+  }
+
+  const okPre = userPre === expectedPre;
+  const okIn = userIn === expectedIn;
+  const okPost = userPost === expectedPost;
+
+  let lines = [];
+  lines.push(okPre ? `✅ Preorder benar (${expectedPre})` : `❌ Preorder: jawaban Anda "${userPre || '-'}" (seharusnya: ${expectedPre})`);
+  lines.push(okIn ? `✅ Inorder benar (${expectedIn})` : `❌ Inorder: jawaban Anda "${userIn || '-'}" (seharusnya: ${expectedIn})`);
+  lines.push(okPost ? `✅ Postorder benar (${expectedPost})` : `❌ Postorder: jawaban Anda "${userPost || '-'}" (seharusnya: ${expectedPost})`);
+
+  const allOk = okPre && okIn && okPost;
+  document.getElementById('hasilLatTrav').innerHTML =
+    `<div style="padding:10px;border-radius:8px;background:${allOk?'#dcfce7':'#fef2f2'};color:${allOk?'#166534':'#991b1b'};line-height:1.6;">${lines.join('<br>')}</div>`;
+}
+
+function tampilkanKunciTraversal() {
+  const expectedPre = travOrders.preorder.map(x => x.label).join('-');
+  const expectedIn = travOrders.inorder.map(x => x.label).join('-');
+  const expectedPost = travOrders.postorder.map(x => x.label).join('-');
+  document.getElementById('tryPreorder').value = expectedPre;
+  document.getElementById('tryInorder').value = expectedIn;
+  document.getElementById('tryPostorder').value = expectedPost;
+  document.getElementById('hasilLatTrav').innerHTML =
+    `<div style="padding:10px;border-radius:8px;background:#eff6ff;color:#1e3a8a;">🔑 <strong>Kunci Jawaban Ditampilkan:</strong> Preorder = <code>${expectedPre}</code> | Inorder = <code>${expectedIn}</code> | Postorder = <code>${expectedPost}</code></div>`;
+}
+
+function bersihkanLatihanTraversal() {
+  document.getElementById('tryPreorder').value = '';
+  document.getElementById('tryInorder').value = '';
+  document.getElementById('tryPostorder').value = '';
+  document.getElementById('hasilLatTrav').innerHTML = '';
+}
+
+/* ==================== 4. BINARY SEARCH TREE (BST) ==================== */
+class BSTNode {
+  constructor(val) { this.val = val; this.left = null; this.right = null; }
+}
+let bstRoot = null;
+let bstHighlightVal = null;
+let bstPathSet = new Set();
+
+function insertBSTNode(root, val) {
+  if (!root) return new BSTNode(val);
+  if (val < root.val) root.left = insertBSTNode(root.left, val);
+  else if (val > root.val) root.right = insertBSTNode(root.right, val);
+  return root;
+}
+
+function deleteBSTNode(root, val) {
+  if (!root) return null;
+  if (val < root.val) root.left = deleteBSTNode(root.left, val);
+  else if (val > root.val) root.right = deleteBSTNode(root.right, val);
+  else {
+    if (!root.left) return root.right;
+    if (!root.right) return root.left;
+    let succ = root.right;
+    while (succ.left) succ = succ.left;
+    root.val = succ.val;
+    root.right = deleteBSTNode(root.right, succ.val);
+  }
+  return root;
+}
+
+function buildBSTFromInput() {
+  const nums = document.getElementById('bstBulkInput').value
+    .split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+  bstRoot = null;
+  bstHighlightVal = null;
+  bstPathSet.clear();
+  nums.forEach(n => { bstRoot = insertBSTNode(bstRoot, n); });
+  renderBST();
+  document.getElementById('bstStatusBox').innerHTML = `✅ BST berhasil dibangun dengan ${nums.length} elemen.`;
+}
+
+function resetBSTDefault() {
+  document.getElementById('bstBulkInput').value = '50,30,70,20,40,60,80';
+  buildBSTFromInput();
+}
+
+function bstInsertOp() {
+  const v = parseInt(document.getElementById('bstValInput').value, 10);
+  if (isNaN(v)) return;
+  bstPathSet.clear();
+  let cur = bstRoot;
+  while (cur) {
+    bstPathSet.add(cur.val);
+    if (v === cur.val) break;
+    cur = v < cur.val ? cur.left : cur.right;
+  }
+  bstRoot = insertBSTNode(bstRoot, v);
+  bstHighlightVal = v;
+  renderBST();
+  document.getElementById('bstStatusBox').innerHTML = `➕ Node <strong>${v}</strong> disisipkan ke posisi sesuai aturan BST.`;
+}
+
+function bstSearchOp() {
+  const v = parseInt(document.getElementById('bstValInput').value, 10);
+  if (isNaN(v)) return;
+  bstPathSet.clear();
+  let cur = bstRoot, found = false;
+  const trail = [];
+  while (cur) {
+    trail.push(cur.val);
+    bstPathSet.add(cur.val);
+    if (v === cur.val) { found = true; break; }
+    cur = v < cur.val ? cur.left : cur.right;
+  }
+  bstHighlightVal = found ? v : null;
+  renderBST();
+  document.getElementById('bstStatusBox').innerHTML = found
+    ? `🎯 Nilai <strong>${v} DITEMUKAN!</strong> Jalur pencarian: <code>${trail.join(' → ')}</code>`
+    : `⚠️ Nilai <strong>${v} tidak ditemukan</strong> di dalam BST (Jalur dicek: <code>${trail.join(' → ')}</code>).`;
+}
+
+function bstDeleteOp() {
+  const v = parseInt(document.getElementById('bstValInput').value, 10);
+  if (isNaN(v)) return;
+  bstPathSet.clear();
+  bstHighlightVal = null;
+  bstRoot = deleteBSTNode(bstRoot, v);
+  renderBST();
+  document.getElementById('bstStatusBox').innerHTML = `🗑️ Node <strong>${v}</strong> dihapus dan struktur BST telah disesuaikan.`;
+}
+
+function quickBst(op, val) {
+  document.getElementById('bstValInput').value = val;
+  if (op === 'insert') bstInsertOp();
+  if (op === 'search') bstSearchOp();
+  if (op === 'delete') bstDeleteOp();
+}
+
+function renderBST() {
+  const nodes = [], edges = [];
+  const pre = [], ino = [], post = [];
+
+  function trav(nd) {
+    if (!nd) return;
+    pre.push(nd.val);
+    trav(nd.left);
+    ino.push(nd.val);
+    trav(nd.right);
+    post.push(nd.val);
+  }
+  trav(bstRoot);
+
+  function layout(nd, level, x, span) {
+    if (!nd) return;
+    const y = 44 + level * 74;
+    const isLeaf = !nd.left && !nd.right;
+    let role = level === 0 ? 'root' : (isLeaf ? 'leaf' : 'internal');
+    if (bstPathSet.has(nd.val)) role = 'path';
+    if (nd.val === bstHighlightVal) role = 'active';
+    nodes.push({ x, y, label: nd.val, role });
+
+    if (nd.left) {
+      const cx = x - span, cy = y + 74;
+      edges.push({ x1: x, y1: y, x2: cx, y2: cy, highlight: bstPathSet.has(nd.val) && bstPathSet.has(nd.left.val) });
+      layout(nd.left, level + 1, cx, Math.max(28, span / 2));
+    }
+    if (nd.right) {
+      const cx = x + span, cy = y + 74;
+      edges.push({ x1: x, y1: y, x2: cx, y2: cy, highlight: bstPathSet.has(nd.val) && bstPathSet.has(nd.right.val) });
+      layout(nd.right, level + 1, cx, Math.max(28, span / 2));
+    }
+  }
+  layout(bstRoot, 0, 280, 125);
+  renderTreeSVG('bstSvg', nodes, edges, { width: 560, height: 320 });
+
+  document.getElementById('bstPreOut').textContent = pre.join(' - ') || '-';
+  document.getElementById('bstInOut').textContent = ino.join(' - ') || '-';
+  document.getElementById('bstPostOut').textContent = post.join(' - ') || '-';
+}
+
+/* ==================== 5. HUFFMAN CODING ==================== */
+function setHuffSample(txt) {
+  document.getElementById('huffInput').value = txt;
+  runHuffman();
+}
+
+function buildHuffmanModel(rawText) {
+  const clean = (rawText || 'BANANA').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const freqMap = {};
+  for (const ch of clean) freqMap[ch] = (freqMap[ch] || 0) + 1;
+
+  let pq = Object.keys(freqMap).sort().map(ch => ({
+    char: ch, freq: freqMap[ch], left: null, right: null
+  }));
+
+  if (pq.length === 1) {
+    pq = [{ char: null, freq: pq[0].freq, left: pq[0], right: null }];
+  } else {
+    while (pq.length > 1) {
+      pq.sort((a, b) => a.freq - b.freq);
+      const left = pq.shift();
+      const right = pq.shift();
+      pq.push({ char: null, freq: left.freq + right.freq, left, right });
+    }
+  }
+  const root = pq[0];
+  const codes = {};
+  function genCode(nd, prefix) {
+    if (!nd) return;
+    if (nd.char) codes[nd.char] = prefix || '0';
+    genCode(nd.left, prefix + '0');
+    genCode(nd.right, prefix + '1');
+  }
+  genCode(root, '');
+  return { clean, freqMap, root, codes };
+}
+
+function runHuffman() {
+  const raw = (document.getElementById('huffInput').value || 'BANANA').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!raw.length) return;
+  document.getElementById('huffInput').value = raw;
+
+  const { freqMap, root, codes } = buildHuffmanModel(raw);
+
+  const total = raw.length;
+  let freqHtml = '<tr><th>Karakter</th><th>Frekuensi</th><th>Peluang</th></tr>';
+  Object.keys(freqMap).sort().forEach(ch => {
+    const f = freqMap[ch];
+    freqHtml += `<tr><td><strong>${ch}</strong></td><td>${f}</td><td>${f}/${total} = ${(f/total).toFixed(2)}</td></tr>`;
+  });
+  freqHtml += `<tr><th>Total</th><th>${total}</th><th>1,00</th></tr>`;
+  document.getElementById('huffFreqTable').innerHTML = freqHtml;
+
+  let codeHtml = '<tr><th>Karakter</th><th>Kode Biner</th></tr>';
+  Object.keys(codes).sort().forEach(ch => {
+    codeHtml += `<tr><td><strong>${ch}</strong></td><td><code>${codes[ch]}</code></td></tr>`;
+  });
+  document.getElementById('huffCodeTable').innerHTML = codeHtml;
+
+  const encodedArr = raw.split('').map(ch => codes[ch]);
+  const encodedStr = encodedArr.join('');
+  document.getElementById('huffEncoded').textContent = `${raw} → ${encodedArr.join(' ')} (${encodedStr})`;
+  document.getElementById('huffDecoded').textContent = `${encodedStr} → ${raw}`;
+
+  const asciiBits = total * 8;
+  const huffBits = encodedStr.length;
+  const saved = (((asciiBits - huffBits) / asciiBits) * 100).toFixed(1);
+  document.getElementById('huffEfficiency').innerHTML =
+    `<strong>Efisiensi Kompresi:</strong> Standar ASCII (8-bit) = <strong>${asciiBits} bit</strong> vs Huffman = <strong>${huffBits} bit</strong> (Hemat <strong>${saved}%</strong> kapasitas!).`;
+
+  const nodes = [], edges = [];
+  function drawHuff(nd, level, x, span) {
+    if (!nd) return;
+    const y = 44 + level * 82;
+    const isLeaf = !!nd.char;
+    nodes.push({
+      x, y,
+      label: isLeaf ? `${nd.char}` : `${nd.freq}`,
+      subLabel: isLeaf ? `(${nd.freq})` : '',
+      role: level === 0 ? 'root' : (isLeaf ? 'leaf' : 'internal')
+    });
+    if (nd.left) {
+      const cx = x - span, cy = y + 82;
+      edges.push({ x1: x, y1: y, x2: cx, y2: cy, label: '0', dx: -10 });
+      drawHuff(nd.left, level + 1, cx, Math.max(34, span / 1.9));
+    }
+    if (nd.right) {
+      const cx = x + span, cy = y + 82;
+      edges.push({ x1: x, y1: y, x2: cx, y2: cy, label: '1', dx: 10 });
+      drawHuff(nd.right, level + 1, cx, Math.max(34, span / 1.9));
+    }
+  }
+  drawHuff(root, 0, 280, 125);
+  renderTreeSVG('huffSvg', nodes, edges, { width: 560, height: 335 });
+}
+
+/* ==================== 6. LCA ==================== */
+const lcaGraph = {
+  30: { parent: null, x: 270, y: 48, baseRole: 'root' },
+  20: { parent: 30,   x: 165, y: 138, baseRole: 'internal' },
+  40: { parent: 30,   x: 375, y: 138, baseRole: 'internal' },
+  10: { parent: 20,   x: 105, y: 232, baseRole: 'leaf' },
+  25: { parent: 20,   x: 225, y: 232, baseRole: 'leaf' },
+  35: { parent: 40,   x: 315, y: 232, baseRole: 'leaf' },
+  50: { parent: 40,   x: 435, y: 232, baseRole: 'leaf' }
+};
+let lcaClickToggle = 1;
+
+function clickLCANode(val) {
+  if (lcaClickToggle === 1) {
+    document.getElementById('lcaNode1').value = val;
+    lcaClickToggle = 2;
+  } else {
+    document.getElementById('lcaNode2').value = val;
+    lcaClickToggle = 1;
+  }
+  computeLCA();
+}
+
+function setLCAPair(u, v) {
+  document.getElementById('lcaNode1').value = u;
+  document.getElementById('lcaNode2').value = v;
+  computeLCA();
+}
+
+function getPathToRoot(u, graphObj = lcaGraph) {
+  const path = [];
+  let cur = u;
+  while (cur !== null && cur !== undefined && graphObj[cur]) {
+    path.push(cur);
+    cur = graphObj[cur].parent;
+  }
+  return path;
+}
+
+function computeLCA() {
+  const u = parseInt(document.getElementById('lcaNode1').value, 10);
+  const v = parseInt(document.getElementById('lcaNode2').value, 10);
+  const pathU = getPathToRoot(u);
+  const pathV = getPathToRoot(v);
+  const setU = new Set(pathU);
+  const lca = pathV.find(x => setU.has(x));
+
+  const activePathNodes = new Set();
+  for (const x of pathU) { activePathNodes.add(x); if (x === lca) break; }
+  for (const x of pathV) { activePathNodes.add(x); if (x === lca) break; }
+
+  const nodes = Object.keys(lcaGraph).map(k => {
+    const id = parseInt(k, 10);
+    const info = lcaGraph[id];
+    let role = info.baseRole;
+    if (activePathNodes.has(id)) role = 'path';
+    if (id === lca) role = 'active';
+    return {
+      x: info.x, y: info.y, label: id, role,
+      subLabel: id === lca ? 'LCA' : '',
+      onClick: `clickLCANode(${id})`
+    };
+  });
+
+  const edges = [];
+  Object.keys(lcaGraph).forEach(k => {
+    const id = parseInt(k, 10);
+    const p = lcaGraph[id].parent;
+    if (p !== null) {
+      const hl = activePathNodes.has(id) && activePathNodes.has(p);
+      edges.push({ x1: lcaGraph[p].x, y1: lcaGraph[p].y, x2: lcaGraph[id].x, y2: lcaGraph[id].y, highlight: hl });
+    }
+  });
+
+  renderTreeSVG('lcaSvg', nodes, edges, { width: 540, height: 295 });
+  document.getElementById('lcaResultBox').innerHTML =
+    `<strong>Hasil LCA(${u}, ${v}) = ${lca}</strong><br>` +
+    `• Jalur Node ${u} ke akar: <code>${pathU.join(' → ')}</code><br>` +
+    `• Jalur Node ${v} ke akar: <code>${pathV.join(' → ')}</code>`;
+}
+
+/* ==================== 7. CHALLENGE (SIMULATOR & EKSEKUTOR) ==================== */
+let activeCaseNum = 1;
+let lastChallengeSummary = { model: '', process: '', insight: '' };
+
+const dirGraph = {
+  'root':      { parent: null, x: 270, y: 42,  role: 'root',     name: '/project' },
+  'src':       { parent: 'root', x: 165, y: 125, role: 'internal', name: '/src' },
+  'docs':      { parent: 'root', x: 375, y: 125, role: 'internal', name: '/docs' },
+  'main.py':   { parent: 'src',  x: 105, y: 215, role: 'leaf',     name: 'main.py' },
+  'tree.py':   { parent: 'src',  x: 225, y: 215, role: 'leaf',     name: 'tree.py' },
+  'readme.md': { parent: 'docs', x: 375, y: 215, role: 'leaf',     name: 'readme.md' }
+};
+
+const netGraph = {
+  'Core-R1':  { parent: null,      x: 270, y: 42,  role: 'root',     name: 'Core-R1' },
+  'Dist-TI':  { parent: 'Core-R1', x: 165, y: 125, role: 'internal', name: 'Dist-TI' },
+  'Dist-TRK': { parent: 'Core-R1', x: 375, y: 125, role: 'internal', name: 'Dist-TRK' },
+  'Lab-A':    { parent: 'Dist-TI', x: 105, y: 215, role: 'leaf',     name: 'Lab-A' },
+  'Lab-B':    { parent: 'Dist-TI', x: 225, y: 215, role: 'leaf',     name: 'Lab-B' },
+  'Lab-C':    { parent: 'Dist-TRK',x: 325, y: 215, role: 'leaf',     name: 'Lab-C' },
+  'Server':   { parent: 'Dist-TRK',x: 435, y: 215, role: 'leaf',     name: 'Server' }
+};
+
+function selectCase(num) {
+  activeCaseNum = num;
+  document.getElementById('selectedCaseSelect').value = String(num);
+  [1, 2, 3, 4].forEach(i => {
+    document.getElementById('caseCard' + i).style.borderColor = (i === num) ? '#4f46e5' : '#e2e8f0';
+    document.getElementById('caseCard' + i).style.background = (i === num) ? '#eef2ff' : '#ffffff';
+  });
+
+  const titles = {
+    1: '⚡ Eksekutor & Simulator Studi Kasus 1: Manajemen File (Pohon Direktori)',
+    2: '⚡ Eksekutor & Simulator Studi Kasus 2: Pencarian Data (BST)',
+    3: '⚡ Eksekutor & Simulator Studi Kasus 3: Kompresi Pesan (Huffman Coding)',
+    4: '⚡ Eksekutor & Simulator Studi Kasus 4: Rute Terpendek Jaringan (LCA)'
+  };
+  document.getElementById('workbenchTitle').textContent = titles[num];
+
+  const ctrl = document.getElementById('workbenchControls');
+  if (num === 1) {
+    ctrl.innerHTML = `
+      <div><strong>Struktur Direktori:</strong> <code>/project</code> &rarr; (<code>/src</code> [<code>main.py</code>, <code>tree.py</code>], <code>/docs</code> [<code>readme.md</code>])</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label><strong>File 1:</strong></label>
+        <select id="c1File1"><option value="main.py" selected>main.py</option><option value="tree.py">tree.py</option><option value="readme.md">readme.md</option></select>
+        <label><strong>File 2:</strong></label>
+        <select id="c1File2"><option value="tree.py">tree.py</option><option value="readme.md" selected>readme.md</option><option value="main.py">main.py</option></select>
+      </div>`;
+  } else if (num === 2) {
+    ctrl.innerHTML = `
+      <div><label><strong>Dataset Kode Barang / NIM (pisahkan koma):</strong></label>
+      <input type="text" id="c2Dataset" value="45,25,65,15,35,55,75" style="width:100%;margin-top:4px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label><strong>Cari Kode:</strong></label>
+        <input type="number" id="c2Target" value="55" style="width:100px;">
+        <label><strong>Sisipkan Kode Baru:</strong></label>
+        <input type="number" id="c2Insert" value="60" style="width:100px;">
+      </div>`;
+  } else if (num === 3) {
+    ctrl.innerHTML = `
+      <div><label><strong>Pesan Teks yang Akan Dikompresi:</strong></label>
+      <input type="text" id="c3Msg" value="MATEMATIKA_DISKRIT" maxlength="30" style="width:100%;margin-top:4px;text-transform:uppercase;"></div>`;
+  } else if (num === 4) {
+    ctrl.innerHTML = `
+      <div><strong>Topologi Jaringan Kampus:</strong> <code>Core-R1</code> menghubungkan <code>Dist-TI</code> (Lab-A, Lab-B) dan <code>Dist-TRK</code> (Lab-C, Server).</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label><strong>Titik Asal:</strong></label>
+        <select id="c4Node1"><option value="Lab-A" selected>Lab-A</option><option value="Lab-B">Lab-B</option><option value="Lab-C">Lab-C</option><option value="Server">Server</option></select>
+        <label><strong>Titik Tujuan:</strong></label>
+        <select id="c4Node2"><option value="Lab-B">Lab-B</option><option value="Lab-C">Lab-C</option><option value="Server" selected>Server</option><option value="Lab-A">Lab-A</option></select>
+      </div>`;
+  }
+  executeChallengeCase();
+}
+
+function executeChallengeCase() {
+  if (activeCaseNum === 1) {
+    const f1 = document.getElementById('c1File1').value;
+    const f2 = document.getElementById('c1File2').value;
+    const p1 = getPathToRoot(f1, dirGraph);
+    const p2 = getPathToRoot(f2, dirGraph);
+    const set1 = new Set(p1);
+    const lca = p2.find(x => set1.has(x));
+
+    const hlNodes = new Set();
+    for (const x of p1) { hlNodes.add(x); if (x === lca) break; }
+    for (const x of p2) { hlNodes.add(x); if (x === lca) break; }
+
+    const nodes = Object.keys(dirGraph).map(k => ({
+      x: dirGraph[k].x, y: dirGraph[k].y, label: dirGraph[k].name, fontSize: 11.5,
+      role: k === lca ? 'active' : (hlNodes.has(k) ? 'path' : dirGraph[k].role),
+      subLabel: k === lca ? 'LCA Folder' : ''
+    }));
+    const edges = [];
+    Object.keys(dirGraph).forEach(k => {
+      const p = dirGraph[k].parent;
+      if (p) edges.push({ x1: dirGraph[p].x, y1: dirGraph[p].y, x2: dirGraph[k].x, y2: dirGraph[k].y, highlight: hlNodes.has(k) && hlNodes.has(p) });
+    });
+    renderTreeSVG('challengeSvg', nodes, edges, { width: 540, height: 265, radius: 26 });
+
+    const pre = '/project → /src → main.py → tree.py → /docs → readme.md';
+    const post = 'main.py → tree.py → /src → readme.md → /docs → /project';
+    document.getElementById('workbenchOutput').innerHTML =
+      `<strong>Hasil Analisis Direktori:</strong><br>` +
+      `• Preorder (Listing Folder): <code>${pre}</code><br>` +
+      `• Postorder (Hapus Folder Aman): <code>${post}</code><br>` +
+      `• <strong>LCA(${f1}, ${f2}) = ${dirGraph[lca].name}</strong> (Direktori induk bersama terdekat).`;
+
+    lastChallengeSummary = {
+      model: 'Pohon Direktori /project dengan 6 simpul (/project, /src, /docs, main.py, tree.py, readme.md) dan 5 sisi.',
+      process: `Preorder: ${pre}
+Postorder: ${post}
+LCA(${f1}, ${f2}) = ${dirGraph[lca].name}`,
+      insight: `Preorder cocok untuk menampilkan struktur direktori berjenjang, Postorder wajib dipakai saat menghapus direktori (isi dihapus sebelum folder induk), dan LCA menentukan direktori induk bersama terdekat.`
+    };
+  } else if (activeCaseNum === 2) {
+    const nums = document.getElementById('c2Dataset').value.split(',').map(s => parseInt(s.trim(),10)).filter(n => !isNaN(n));
+    const target = parseInt(document.getElementById('c2Target').value, 10);
+    const ins = parseInt(document.getElementById('c2Insert').value, 10);
+    let root = null;
+    nums.forEach(n => { root = insertBSTNode(root, n); });
+    if (!isNaN(ins)) root = insertBSTNode(root, ins);
+
+    const trail = [];
+    let cur = root, found = false;
+    while (cur) {
+      trail.push(cur.val);
+      if (cur.val === target) { found = true; break; }
+      cur = target < cur.val ? cur.left : cur.right;
+    }
+
+    const nodes = [], edges = [], ino = [];
+    function walk(nd, lvl, x, span) {
+      if (!nd) return;
+      const y = 40 + lvl * 68;
+      let role = lvl === 0 ? 'root' : (!nd.left && !nd.right ? 'leaf' : 'internal');
+      if (trail.includes(nd.val)) role = 'path';
+      if (nd.val === target && found) role = 'active';
+      nodes.push({ x, y, label: nd.val, role, subLabel: nd.val === ins ? 'Baru' : '' });
+      if (nd.left) {
+        edges.push({ x1: x, y1: y, x2: x - span, y2: y + 68, highlight: trail.includes(nd.val) && trail.includes(nd.left.val) });
+        walk(nd.left, lvl + 1, x - span, Math.max(26, span / 2));
+      }
+      ino.push(nd.val);
+      if (nd.right) {
+        edges.push({ x1: x, y1: y, x2: x + span, y2: y + 68, highlight: trail.includes(nd.val) && trail.includes(nd.right.val) });
+        walk(nd.right, lvl + 1, x + span, Math.max(26, span / 2));
+      }
+    }
+    walk(root, 0, 270, 120);
+    renderTreeSVG('challengeSvg', nodes, edges, { width: 540, height: 280, radius: 20 });
+
+    document.getElementById('workbenchOutput').innerHTML =
+      `<strong>Hasil Analisis BST:</strong><br>` +
+      `• Insert <strong>${ins}</strong> berhasil ditambahkan.<br>` +
+      `• Pencarian <strong>${target}</strong>: ${found ? 'DITEMUKAN' : 'TIDAK DITEMUKAN'} via jalur <code>${trail.join(' → ')}</code> (${trail.length} langkah).<br>` +
+      `• Data Terurut (Inorder): <code>${ino.join(', ')}</code>`;
+
+    lastChallengeSummary = {
+      model: `Binary Search Tree dari dataset [${nums.join(', ')}] + insert(${ins}).`,
+      process: `Pencarian(${target}): ${found ? 'Ditemukan' : 'Tidak ditemukan'} melalui ${trail.join(' → ')} (${trail.length} perbandingan).
+Inorder Traversal (terurut): ${ino.join(', ')}`,
+      insight: `BST mempercepat pencarian menjadi ${trail.length} langkah dibanding pencarian sekuensial, sekaligus menghasilkan daftar kode terurut menaik melalui traversal Inorder.`
+    };
+  } else if (activeCaseNum === 3) {
+    const raw = (document.getElementById('c3Msg').value || 'MATEMATIKA').toUpperCase().replace(/[^A-Z0-9_]/g, '');
+    const { freqMap, root, codes } = buildHuffmanModel(raw);
+    const enc = raw.split('').map(c => codes[c]).join('');
+    const asciiBits = raw.length * 8;
+    const saved = (((asciiBits - enc.length) / asciiBits) * 100).toFixed(1);
+
+    const nodes = [], edges = [];
+    function drawH(nd, lvl, x, span) {
+      if (!nd) return;
+      const y = 38 + lvl * 62;
+      const isLeaf = !!nd.char;
+      nodes.push({ x, y, label: isLeaf ? nd.char : nd.freq, subLabel: isLeaf ? `(${nd.freq})` : '', role: lvl === 0 ? 'root' : (isLeaf ? 'leaf' : 'internal'), fontSize: 12 });
+      if (nd.left) { edges.push({ x1: x, y1: y, x2: x - span, y2: y + 62, label: '0', dx: -8 }); drawH(nd.left, lvl + 1, x - span, Math.max(24, span / 1.85)); }
+      if (nd.right) { edges.push({ x1: x, y1: y, x2: x + span, y2: y + 62, label: '1', dx: 8 }); drawH(nd.right, lvl + 1, x + span, Math.max(24, span / 1.85)); }
+    }
+    drawH(root, 0, 270, 120);
+    renderTreeSVG('challengeSvg', nodes, edges, { width: 540, height: 295, radius: 17 });
+
+    const codePairs = Object.keys(codes).sort().map(k => `${k}:${codes[k]}`).join(', ');
+    document.getElementById('workbenchOutput').innerHTML =
+      `<strong>Hasil Kompresi Huffman ("${raw}"):</strong><br>` +
+      `• Tabel Kode: <code>${codePairs}</code><br>` +
+      `• Perbandingan Bit: ASCII = <strong>${asciiBits} bit</strong> vs Huffman = <strong>${enc.length} bit</strong> (Hemat <strong>${saved}%</strong>).`;
+
+    lastChallengeSummary = {
+      model: `Pohon Huffman untuk pesan "${raw}" (${raw.length} karakter, ${Object.keys(freqMap).length} karakter unik).`,
+      process: `Kode Biner: ${codePairs}
+Bit terkompresi: ${enc}
+Total bit Huffman = ${enc.length} bit vs ASCII = ${asciiBits} bit (Efisiensi ${saved}%).`,
+      insight: `Karakter berfrekuensi tinggi memperoleh kode prefiks lebih pendek sehingga ukuran pesan berkurang ${saved}% tanpa kehilangan informasi (lossless).`
+    };
+  } else if (activeCaseNum === 4) {
+    const u = document.getElementById('c4Node1').value;
+    const v = document.getElementById('c4Node2').value;
+    const pU = getPathToRoot(u, netGraph);
+    const pV = getPathToRoot(v, netGraph);
+    const setU = new Set(pU);
+    const lca = pV.find(x => setU.has(x));
+
+    const hlNodes = new Set();
+    let distU = 0, distV = 0;
+    for (const x of pU) { hlNodes.add(x); if (x === lca) break; distU++; }
+    for (const x of pV) { hlNodes.add(x); if (x === lca) break; distV++; }
+    const totalHops = distU + distV;
+
+    const nodes = Object.keys(netGraph).map(k => ({
+      x: netGraph[k].x, y: netGraph[k].y, label: netGraph[k].name, fontSize: 11.5,
+      role: k === lca ? 'active' : (hlNodes.has(k) ? 'path' : netGraph[k].role),
+      subLabel: k === lca ? 'LCA Router' : ''
+    }));
+    const edges = [];
+    Object.keys(netGraph).forEach(k => {
+      const p = netGraph[k].parent;
+      if (p) edges.push({ x1: netGraph[p].x, y1: netGraph[p].y, x2: netGraph[k].x, y2: netGraph[k].y, highlight: hlNodes.has(k) && hlNodes.has(p) });
+    });
+    renderTreeSVG('challengeSvg', nodes, edges, { width: 540, height: 265, radius: 26 });
+
+    document.getElementById('workbenchOutput').innerHTML =
+      `<strong>Hasil Analisis Rute Jaringan:</strong><br>` +
+      `• Jalur ${u} ke Core: <code>${pU.join(' → ')}</code> | Jalur ${v} ke Core: <code>${pV.join(' → ')}</code><br>` +
+      `• <strong>LCA(${u}, ${v}) = ${lca}</strong> | Jarak Rute Terpendek = <strong>${totalHops} hop</strong>.`;
+
+    lastChallengeSummary = {
+      model: `Topologi pohon jaringan kampus dengan 7 node (Core-R1, Dist-TI, Dist-TRK, Lab-A, Lab-B, Lab-C, Server).`,
+      process: `LCA(${u}, ${v}) = ${lca}
+Jarak dari ${u} ke ${lca} = ${distU} hop, jarak dari ${v} ke ${lca} = ${distV} hop.
+Total rute terpendek = ${totalHops} hop.`,
+      insight: `Penentuan LCA mengidentifikasi titik temu router terendah sehingga paket data tidak perlu naik hingga Core Router jika kedua host berada dalam satu subnet distribusi.`
+    };
+  }
+}
+
+function copyResultToReport() {
+  document.getElementById('repModel').value = lastChallengeSummary.model;
+  document.getElementById('repProcess').value = lastChallengeSummary.process;
+  document.getElementById('repInsight').value = lastChallengeSummary.insight;
+}
+
+/* ==================== INIT ==================== */
+window.addEventListener('DOMContentLoaded', () => {
+  renderHeroPreview();
+  renderKonsepTree();
+  buildCustomBinaryTree();
+  buildTraversalData(['A','B','C','D','E','-','F']);
+  resetTraversal();
+  buildBSTFromInput();
+  runHuffman();
+  computeLCA();
+  selectCase(1);
+});
+</script>
+</body>
+</html>

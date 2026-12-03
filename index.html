@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huffman Coding Visualizer &amp; Compression Analyzer + LCA Lab</title>
+  <style>
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-muted); }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4338ca, #6d28d9 55%, #059669);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(67, 56, 202, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dataset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+
+    .dataset-pill strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0 10px;
+      border-top: 1px solid var(--bg-muted);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(67, 56, 202, 0.25);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+
+    .tab-btn.active .tab-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    main.app-main {
+      flex: 1;
+      padding: 20px 0 36px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--bg-muted);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-hover); border-color: var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: #92400e; border-color: var(--amber-border); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .badge-neutral { background: var(--bg-muted); color: var(--text-body); border-color: var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg-muted); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 7px; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+
+    .btn-amber {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+    .btn-amber:hover { background: #d97706; }
+
+    .btn-dark {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-soft-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .btn-soft-primary:hover { background: #e0e7ff; }
+
+    .btn-soft-rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .btn-soft-rose:hover { background: #ffe4e6; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .col-5 { grid-column: span 5 / span 5; }
+    .col-6 { grid-column: span 6 / span 6; }
+    .col-7 { grid-column: span 7 / span 7; }
+    .col-12 { grid-column: span 12 / span 12; }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-card.highlight {
+      background: linear-gradient(135deg, #312e81, #4338ca);
+      border-color: #3730a3;
+      color: #ffffff;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-card.highlight .metric-label {
+      color: #c7d2fe;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .metric-card.highlight .metric-value {
+      color: #fde047;
+    }
+
+    .metric-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .metric-card.highlight .metric-sub {
+      color: #e0e7ff;
+    }
+
+    .input-group-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-tile {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .preset-tile:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-tile-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .preset-tile-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .custom-gen-box {
+      background: linear-gradient(135deg, var(--primary-soft), var(--emerald-soft));
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-gen-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field-select, .field-textarea, .field-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-select:focus, .field-textarea:focus, .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+    }
+
+    .field-textarea {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1e1b4b;
+      margin-bottom: 12px;
+    }
+
+    .tree-viewport-wrap {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: radial-gradient(circle at top, #f8fafc, #eef2ff 140%);
+      overflow: hidden;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tree-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      flex-wrap: wrap;
+    }
+
+    .tree-canvas-stage {
+      flex: 1;
+      min-height: 360px;
+      max-height: 500px;
+      overflow: hidden;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .tree-canvas-stage:active {
+      cursor: grabbing;
+    }
+
+    .tree-pan-inner {
+      transform-origin: center center;
+      transition: transform 0.06s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tree-guard-overlay {
+      padding: 28px 20px;
+      text-align: center;
+      max-width: 480px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: auto;
+      max-height: 310px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-muted);
+      color: var(--text-body);
+      font-weight: 700;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .data-table tbody td {
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--bg-muted);
+      color: var(--text-body);
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .data-table tbody tr.row-highlight {
+      background: var(--primary-soft);
+      font-weight: 700;
+      color: #1e1b4b;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .mono { font-family: var(--font-mono); }
+
+    .code-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .bit-box {
+      background: #0f172a;
+      color: #34d399;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      word-break: break-all;
+      max-height: 98px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    .segmented-bits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .seg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .decode-status-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: #064e3b;
+      font-size: 0.78rem;
+    }
+
+    .decode-status-box.error {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+      color: #881337;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    #compression-line-chart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bench-bar-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bench-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .insight-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight-card h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .insight-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-body);
+      background: var(--bg-surface);
+      resize: vertical;
+    }
+
+    .lca-result-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--violet-soft);
+      border: 1px solid var(--violet-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .lca-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .lca-mini-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--violet-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .svg-node-clickable {
+      cursor: pointer;
+    }
+
+    .svg-node-clickable:hover rect {
+      filter: brightness(0.95);
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 18px; }
+
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      padding: 14px 0;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .grid-12 { grid-template-columns: 1fr; }
+      .col-5, .col-6, .col-7, .col-12 { grid-column: span 1 / span 1; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .insight-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preset-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .custom-gen-row { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .tab-panel { display: flex !important; margin-bottom: 24px; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header no-print">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="3"></circle>
+              <circle cx="6" cy="19" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="10.5" y1="7.5" x2="7.5" y2="16.5"></line>
+              <line x1="13.5" y1="7.5" x2="16.5" y2="16.5"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>Huffman Coding Visualizer &amp; Compression Analyzer</span>
+              <span class="badge badge-primary">POLINES • Tantangan Plus</span>
+            </div>
+            <p class="brand-subtitle">Implementasi Struktur Data Tree (Min-Heap Huffman), Analisis Dataset Besar &amp; LCA Lab</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="dataset-pill">
+            <span>Dataset Aktif:</span>
+            <strong id="global-ds-badge">Preset: ABRACADABRA (11 kar)</strong>
+          </div>
+          <button type="button" class="btn btn-soft-primary" onclick="exportReportTxt()">Unduh Laporan .txt</button>
+          <button type="button" class="btn btn-emerald" onclick="downloadSelfHTML()">Download HTML</button>
+          <button type="button" class="btn btn-dark" onclick="window.print()">Cetak PDF</button>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="Navigasi Modul">
+        <button type="button" id="nav-visualizer" class="tab-btn active" onclick="switchTab('visualizer')">
+          <span class="tab-num">1</span>
+          <span>Input &amp; Visualizer</span>
+        </button>
+        <button type="button" id="nav-analysis" class="tab-btn" onclick="switchTab('analysis')">
+          <span class="tab-num">2</span>
+          <span>Analisis &amp; Grafik</span>
+        </button>
+        <button type="button" id="nav-insight" class="tab-btn" onclick="switchTab('insight')">
+          <span class="tab-num">3</span>
+          <span>Kesimpulan &amp; Insight</span>
+        </button>
+        <button type="button" id="nav-lca" class="tab-btn" onclick="switchTab('lca')">
+          <span class="tab-num">4</span>
+          <span>LCA Lab</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+
+      <section id="panel-visualizer" class="tab-panel active">
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-label">Panjang Teks</div>
+            <div id="metric-chars" class="metric-value">11 kar</div>
+            <div id="metric-unique" class="metric-sub">5 karakter unik</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Ukuran Awal (8-bit)</div>
+            <div id="metric-orig-bits" class="metric-value">88 bit</div>
+            <div class="metric-sub">Standar ASCII / UTF-8</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Hasil Kompresi</div>
+            <div id="metric-comp-bits" class="metric-value" style="color: var(--emerald);">23 bit</div>
+            <div id="metric-comp-ratio" class="metric-sub">Rasio ukuran 26.1%</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">Penghematan Ruang</div>
+            <div id="metric-saving" class="metric-value">73.9%</div>
+            <div class="metric-sub">Efisiensi Huffman</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Entropi Shannon (H)</div>
+            <div id="metric-entropy" class="metric-value">2.04 bit</div>
+            <div id="metric-avglen" class="metric-sub">Rata-rata 2.09 bit/sim</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Waktu Proses</div>
+            <div id="metric-runtime" class="metric-value">0.40 ms</div>
+            <div class="metric-sub">Target NFR &lt; 500 ms</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-primary">Bagian 1 • Kontrol &amp; Manajemen Dataset</span>
+              <h2 class="card-title" style="margin-top: 4px;">Input Teks, Upload File .txt &amp; Generator Dataset Besar</h2>
+              <p class="card-desc">Ketik/tempel teks, unggah dokumen (.txt/.json/.csv), pilih preset 1 KB – 50 KB, atau buat dataset kustom.</p>
+            </div>
+            <div class="chip-row">
+              <label for="file-upload" class="btn btn-primary" style="cursor: pointer;">
+                <span>Unggah File (.txt / .json / .csv)</span>
+                <input id="file-upload" type="file" accept=".txt,.json,.csv,.md,.log,.js,.py,.html" style="display:none;" onchange="handleFileUpload(event)" />
+              </label>
+              <button type="button" class="btn btn-emerald" onclick="saveCurrentToBenchmarkTable()">Simpan ke Tabel Analisis</button>
+              <button type="button" class="btn btn-soft-rose" onclick="resetToDefaultDataset()">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-6 stack-md">
+              <div>
+                <span class="input-group-label">1. Preset Kecil (Ideal untuk Animasi Tree &amp; LCA)</span>
+                <div class="chip-row">
+                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA')">ABRACADABRA (11)</button>
+                  <button type="button" class="btn btn-sm" onclick="selectPresetDataset('BANANA', 'Preset: BANANA')">BANANA (6)</button>
+                  <button type="button" class="btn btn-sm" onclick="selectPresetDataset('MATEMATIKA DISKRIT', 'Preset: MATEMATIKA DISKRIT')">MATEMATIKA DISKRIT (18)</button>
+                  <button type="button" class="btn btn-sm" onclick="selectPresetDataset('ALGORITMA POHON BINER', 'Preset: ALGORITMA POHON')">ALGORITMA POHON (21)</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-group-label">2. Preset Ukuran Standar PRD (Uji Cepat 1 KB – 50 KB)</span>
+                <div class="preset-card-grid">
+                  <button type="button" class="preset-tile" onclick="loadSizePresetKB(1)">
+                    <div class="preset-tile-title">Dataset 1 KB</div>
+                    <div class="preset-tile-sub">1.024 karakter</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadSizePresetKB(5)">
+                    <div class="preset-tile-title">Dataset 5 KB</div>
+                    <div class="preset-tile-sub">5.120 karakter</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadSizePresetKB(10)">
+                    <div class="preset-tile-title">Dataset 10 KB</div>
+                    <div class="preset-tile-sub">10.240 karakter</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadSizePresetKB(50)">
+                    <div class="preset-tile-title">Dataset 50 KB</div>
+                    <div class="preset-tile-sub">51.200 karakter</div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-group-label">3. Dataset Besar Bawaan (Domain Beragam)</span>
+                <div class="preset-card-grid">
+                  <button type="button" class="preset-tile" onclick="loadBuiltInLargeDataset('sastra')">
+                    <div class="preset-tile-title">Sastra Klasik</div>
+                    <div class="preset-tile-sub">~2.600 kar</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadBuiltInLargeDataset('kode')">
+                    <div class="preset-tile-title">Kode Program</div>
+                    <div class="preset-tile-sub">~3.200 kar</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadBuiltInLargeDataset('json')">
+                    <div class="preset-tile-title">Log JSON</div>
+                    <div class="preset-tile-sub">~4.100 kar</div>
+                  </button>
+                  <button type="button" class="preset-tile" onclick="loadBuiltInLargeDataset('dna')">
+                    <div class="preset-tile-title">Sekuens DNA</div>
+                    <div class="preset-tile-sub">~5.000 kar</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="custom-gen-box">
+                <div class="toolbar-row">
+                  <span style="font-size: 0.78rem; font-weight: 800; color: #1e1b4b;">Generator Dataset Besar Kustom</span>
+                  <span class="badge badge-primary">Hingga 50.000 Karakter</span>
+                </div>
+                <div class="custom-gen-row">
+                  <div>
+                    <label for="custom-ds-size" class="input-group-label" style="margin-bottom: 3px;">Target Ukuran</label>
+                    <select id="custom-ds-size" class="field-select">
+                      <option value="2000">2.000 Karakter</option>
+                      <option value="10000" selected>10.000 Karakter</option>
+                      <option value="25000">25.000 Karakter</option>
+                      <option value="50000">50.000 Karakter</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="custom-ds-pattern" class="input-group-label" style="margin-bottom: 3px;">Pola Distribusi</label>
+                    <select id="custom-ds-pattern" class="field-select">
+                      <option value="repeat_input">Perbanyak Teks Input Saat Ini</option>
+                      <option value="skewed">Frekuensi Miring (Zipf / Real-World)</option>
+                      <option value="uniform">Frekuensi Merata (Acak A-Z &amp; 0-9)</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-emerald" onclick="generateCustomLargeDataset()">Buat &amp; Uji</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 stack-sm">
+              <div class="toolbar-row">
+                <label for="huff-input" class="input-group-label" style="margin-bottom: 0;">Teks Dataset Aktif</label>
+                <div class="chip-row">
+                  <span id="input-stats-pill" class="badge badge-primary mono">11 kar • 5 unik</span>
+                  <button type="button" class="btn btn-sm" onclick="duplicateCurrentInput()">2x Lipat</button>
+                </div>
+              </div>
+              <textarea id="huff-input" rows="11" class="field-textarea" oninput="onCustomTextInput(this.value)" placeholder="Tempel artikel, log server, kode program, atau ketik teks Anda sendiri di sini...">ABRACADABRA</textarea>
+              <div class="toolbar-row">
+                <span style="font-size: 0.74rem; color: var(--text-muted);">Pembaruan berjalan otomatis saat mengetik atau tekan tombol aksi di kanan.</span>
+                <button type="button" class="btn btn-primary" onclick="processManualInput()">Proses &amp; Visualisasikan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-7 card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Visualisasi Konstruksi Pohon Huffman (SVG)</h2>
+                <p class="card-desc">Konstruksi bottom-up menggunakan Priority Queue (Min-Heap). Seret kanvas untuk pan, scroll untuk zoom.</p>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="btn btn-sm btn-emerald" onclick="playHuffmanAnimation()">Play</button>
+                <button type="button" class="btn btn-sm btn-amber" onclick="pauseHuffmanAnimation()">Pause</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="stepHuffmanAnimation()">Step</button>
+                <button type="button" class="btn btn-sm" onclick="resetHuffmanAnimation()">Reset</button>
+                <select id="anim-speed" class="field-select" style="width: auto; padding: 4px 8px; font-size: 0.74rem;">
+                  <option value="1100">0.75x</option>
+                  <option value="750" selected>1.0x</option>
+                  <option value="350">2.0x</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="step-banner">
+              <span id="huff-step-desc">Menampilkan Pohon Huffman lengkap (Langkah akhir). Tekan Reset lalu Play untuk animasi.</span>
+              <span id="huff-step-counter" class="badge badge-primary mono" style="background: var(--primary); color: #fff;">Step 5/5</span>
+            </div>
+
+            <div class="tree-viewport-wrap">
+              <div class="tree-toolbar">
+                <div class="chip-row">
+                  <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('huff', 0.15)">Zoom +</button>
+                  <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('huff', -0.15)">Zoom -</button>
+                  <button type="button" class="btn btn-sm" onclick="resetTreeViewport('huff')">Reset View</button>
+                  <span id="huff-zoom-label" class="badge badge-neutral mono">100%</span>
+                </div>
+                <span id="huff-tree-guard-badge" class="badge badge-emerald">Mode Visual Penuh</span>
+              </div>
+              <div id="huff-tree-stage" class="tree-canvas-stage">
+                <div id="huff-tree-pan" class="tree-pan-inner">
+                  <div id="huff-tree-container" style="width: 100%; display: flex; justify-content: center;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend-row">
+              <div class="legend-items">
+                <span><span class="legend-dot" style="background: #e0e7ff; border: 2px solid #4338ca;"></span>Node Internal</span>
+                <span><span class="legend-dot" style="background: #d1fae5; border: 2px solid #059669;"></span>Daun (Karakter)</span>
+                <span><span class="legend-dot" style="background: #fde047; border: 2px solid #ea580c;"></span>Baru Digabung</span>
+              </div>
+              <span>Cabang Kiri = <strong>0</strong> • Cabang Kanan = <strong>1</strong></span>
+            </div>
+          </div>
+
+          <div class="col-5 stack-lg">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tabel Frekuensi &amp; Kode Prefix</h2>
+                <span id="huff-unique-badge" class="badge badge-emerald">5 Karakter Unik</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Simbol</th>
+                      <th class="text-center">Freq</th>
+                      <th>Kode Biner</th>
+                      <th class="text-right">Total Bit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="huff-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card stack-sm">
+              <div class="card-header" style="margin-bottom: 4px;">
+                <h2 class="card-title">Hasil Encode &amp; Uji Decode Interaktif</h2>
+                <div class="chip-row">
+                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="copyBitStream()">Salin Bit</button>
+                  <button type="button" class="btn btn-sm" onclick="exportCompressedBitTxt()">Unduh Bit .txt</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="input-group-label">Bit Stream Hasil Encode (Pratinjau 350 bit pertama):</div>
+                <div id="huff-encoded-bits" class="bit-box">0111011001101011101100</div>
+                <div id="huff-segmented-bits" class="segmented-bits"></div>
+              </div>
+
+              <div>
+                <div class="toolbar-row" style="margin-bottom: 5px;">
+                  <label for="huff-decode-input" class="input-group-label" style="margin-bottom: 0;">Uji Decode Bit Stream (Edit bit atau gunakan bit hasil encode):</label>
+                  <button type="button" class="btn btn-sm btn-emerald" onclick="runInteractiveDecode()">Uji Decode</button>
+                </div>
+                <textarea id="huff-decode-input" rows="2" class="field-textarea" placeholder="Masukkan deretan 0 dan 1 untuk di-decode menggunakan Pohon Huffman aktif..."></textarea>
+              </div>
+
+              <div id="huff-decode-status" class="decode-status-box">
+                <div class="toolbar-row">
+                  <strong>Verifikasi Lossless:</strong>
+                  <span id="huff-lossless-badge" class="badge badge-emerald">100% Lossless Cocok</span>
+                </div>
+                <div id="huff-decoded-text" class="mono" style="margin-top: 6px; word-break: break-all;">ABRACADABRA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-analysis" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-emerald">Dashboard Evaluasi Multi-Dataset</span>
+              <h2 class="card-title" style="margin-top: 4px;">Tabel Perbandingan Pengujian &amp; Grafik Ukuran Data vs Rasio Kompresi</h2>
+              <p class="card-desc">Bandingkan performa kompresi untuk berbagai ukuran dataset (1 KB, 5 KB, 10 KB, 50 KB) dan pantau trennya secara visual.</p>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="btn btn-emerald" onclick="saveCurrentToBenchmarkTable()">Simpan Dataset Aktif ke Tabel</button>
+              <button type="button" class="btn btn-primary" onclick="runStandardSizeBenchmarkSuite()">Jalankan Benchmark 1–50 KB</button>
+              <button type="button" class="btn btn-soft-rose" onclick="clearBenchmarkHistory()">Hapus Riwayat</button>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-6 stack-sm">
+              <div class="toolbar-row">
+                <strong style="font-size: 0.85rem;">Tabel Hasil Pengujian Multi-Dataset</strong>
+                <span id="benchmark-count-badge" class="badge badge-neutral">0 Pengujian</span>
+              </div>
+              <div class="table-wrap" style="max-height: 300px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Nama / Ukuran Dataset</th>
+                      <th class="text-right">Sebelum (bit)</th>
+                      <th class="text-right">Sesudah (bit)</th>
+                      <th class="text-right">Rasio Hemat</th>
+                      <th class="text-right">Waktu</th>
+                      <th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="multi-dataset-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-6 stack-sm">
+              <div class="toolbar-row">
+                <strong style="font-size: 0.85rem;">Grafik: Ukuran Data (KB) vs Rasio Penghematan (%)</strong>
+                <span class="badge badge-primary">HTML5 Canvas</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="compression-line-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-lg">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-primary">Evaluasi Performa Lanjutan</span>
+              <h2 class="card-title" style="margin-top: 4px;">Perbandingan Waktu Pencarian Simbol, Skema Pengkodean &amp; Distribusi Bit</h2>
+              <p class="card-desc">Benchmark eksekusi nyata (performance.now()) 10.000x query pencarian serta perbandingan terhadap ASCII 8-bit, Fixed-Length, dan Entropi Shannon.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runSearchAndCompressionBenchmark()">Jalankan Ulang Benchmark</button>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-6" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px;">
+              <div class="toolbar-row" style="margin-bottom: 12px;">
+                <strong style="font-size: 0.84rem;">Waktu Pencarian Simbol (10.000x Query)</strong>
+                <span class="badge badge-neutral mono">ms</span>
+              </div>
+              <div id="search-benchmark-bars" class="stack-sm"></div>
+            </div>
+
+            <div class="col-6" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;" id="compression-analytics-cards"></div>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-7 table-wrap" style="max-height: none;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Skema Pengkodean</th>
+                    <th class="text-right">Bit/Simbol</th>
+                    <th class="text-right">Total Ukuran</th>
+                    <th class="text-right">Rasio Ukuran</th>
+                    <th class="text-right">Penghematan</th>
+                  </tr>
+                </thead>
+                <tbody id="compression-comparison-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="col-5" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px;">
+              <strong style="font-size: 0.84rem; display: block;">Distribusi Panjang Kode Biner Huffman</strong>
+              <p style="font-size: 0.74rem; color: var(--text-muted); margin: 3px 0 10px;">Simbol berfrekuensi tinggi mendapat bit pendek; simbol langka mendapat bit lebih panjang.</p>
+              <div id="bit-length-distribution" class="stack-sm"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-insight" class="tab-panel">
+        <div class="card stack-lg">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-violet">Dokumentasi &amp; Kesimpulan Analisis</span>
+              <h2 class="card-title" style="margin-top: 4px;">Insight Hasil Pengujian Kompresi Huffman</h2>
+              <p class="card-desc">Ringkasan otomatis berdasarkan riwayat pengujian Anda serta kartu catatan insight yang dapat diedit dan disimpan.</p>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="btn btn-primary" onclick="saveInsightsToStorage()">Simpan Perubahan Insight</button>
+              <button type="button" class="btn" onclick="resetInsightsDefault()">Reset Default</button>
+              <button type="button" class="btn btn-emerald" onclick="exportReportTxt()">Unduh Laporan Lengkap (.txt)</button>
+            </div>
+          </div>
+
+          <div id="dynamic-insight-summary" class="decode-status-box" style="background: var(--primary-soft); border-color: var(--primary-border); color: #1e1b4b;">
+          </div>
+
+          <div class="insight-grid">
+            <div class="insight-card">
+              <span class="badge badge-primary" style="align-self: flex-start;">Insight 1 • Distribusi Frekuensi</span>
+              <h3>Pengaruh Kemiringan Frekuensi Karakter terhadap Rasio Kompresi</h3>
+              <textarea id="insight-text-1" class="insight-textarea"></textarea>
+            </div>
+            <div class="insight-card">
+              <span class="badge badge-emerald" style="align-self: flex-start;">Insight 2 • Skalabilitas Dataset</span>
+              <h3>Pengaruh Ukuran Dataset (1 KB – 50 KB) terhadap Efisiensi &amp; Waktu Proses</h3>
+              <textarea id="insight-text-2" class="insight-textarea"></textarea>
+            </div>
+            <div class="insight-card">
+              <span class="badge badge-violet" style="align-self: flex-start;">Insight 3 • Struktur Tree &amp; LCA</span>
+              <h3>Hubungan Kedalaman Pohon Huffman, Prefix-Free Code &amp; Common Ancestor</h3>
+              <textarea id="insight-text-3" class="insight-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-lca" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-violet">Modul Struktur Data Lanjutan • Lowest Common Ancestor</span>
+              <h2 class="card-title" style="margin-top: 4px;">Lowest Common Ancestor (LCA) &amp; Analisis Prefix Bersama</h2>
+              <p class="card-desc">Tentukan leluhur bersama terendah dari dua simpul (Node U dan Node V), jarak lintasan terpendek, dan bandingkan Naive O(h) vs Binary Lifting O(log n).</p>
+            </div>
+            <button type="button" class="btn btn-soft-primary" onclick="switchTab('visualizer')">Kembali ke Huffman Visualizer</button>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-5 stack-md">
+              <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px;" class="stack-sm">
+                <div>
+                  <label for="lca-tree-source" class="input-group-label">Sumber Struktur Pohon</label>
+                  <select id="lca-tree-source" class="field-select" onchange="initLCATree()">
+                    <option value="huffman">Gunakan Pohon Huffman Aktif (Saat Ini)</option>
+                    <option value="sample_binary">Pohon Biner Hirarki Kampus / Router (15 Node)</option>
+                  </select>
+                </div>
+
+                <div class="grid-2" style="gap: 10px;">
+                  <div>
+                    <label for="lca-node-u" class="input-group-label" style="color: var(--primary);">Pilih Node U</label>
+                    <select id="lca-node-u" class="field-select mono" onchange="computeAndRenderLCA()"></select>
+                  </div>
+                  <div>
+                    <label for="lca-node-v" class="input-group-label" style="color: var(--emerald-hover);">Pilih Node V</label>
+                    <select id="lca-node-v" class="field-select mono" onchange="computeAndRenderLCA()"></select>
+                  </div>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-muted);">Tips: Anda juga dapat mengklik langsung 2 node pada diagram pohon di sebelah kanan.</p>
+              </div>
+
+              <div id="lca-result-card" class="lca-result-box"></div>
+
+              <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;" class="stack-sm">
+                <div class="toolbar-row">
+                  <strong style="font-size: 0.8rem;">Perbandingan Waktu Query LCA (5.000x Query)</strong>
+                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="computeAndRenderLCA()">Uji Ulang</button>
+                </div>
+                <div id="lca-benchmark-box" class="stack-sm" style="font-size: 0.78rem;"></div>
+              </div>
+            </div>
+
+            <div class="col-7 stack-sm">
+              <div class="tree-viewport-wrap">
+                <div class="tree-toolbar">
+                  <div class="chip-row">
+                    <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('lca', 0.15)">Zoom +</button>
+                    <button type="button" class="btn btn-sm" onclick="adjustTreeZoom('lca', -0.15)">Zoom -</button>
+                    <button type="button" class="btn btn-sm" onclick="resetTreeViewport('lca')">Reset View</button>
+                    <span id="lca-zoom-label" class="badge badge-neutral mono">100%</span>
+                  </div>
+                  <div class="legend-items" style="font-size: 0.72rem;">
+                    <span><span class="legend-dot" style="background: #fde047; border: 2px solid #ea580c;"></span>LCA</span>
+                    <span><span class="legend-dot" style="background: #c7d2fe; border: 2px solid #3730a3;"></span>Node U</span>
+                    <span><span class="legend-dot" style="background: #a7f3d0; border: 2px solid #047857;"></span>Node V</span>
+                  </div>
+                </div>
+                <div id="lca-tree-stage" class="tree-canvas-stage">
+                  <div id="lca-tree-pan" class="tree-pan-inner">
+                    <div id="lca-svg-container" style="width: 100%; display: flex; justify-content: center;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="app-footer no-print">
+    <div class="container">
+      Huffman Coding Visualizer &amp; Compression Analyzer + LCA Lab • Pure HTML5, CSS3 &amp; Vanilla JavaScript (Offline-Ready)
+    </div>
+  </footer>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    const LARGE_DATASETS = {
+      sastra: {
+        label: 'Sastra Klasik (~2.600 kar)',
+        text: ('Dalam ilmu komputer dan teori informasi, pengkodean Huffman adalah algoritma pengkodean entropi yang digunakan untuk kompresi data lossless. Istilah ini mengacu pada penggunaan tabel kode panjang variabel untuk mengkodekan simbol sumber seperti karakter dalam sebuah berkas, di mana tabel kode panjang variabel telah diturunkan dengan cara tertentu berdasarkan perkiraan probabilitas kemunculan setiap nilai yang mungkin dari simbol sumber. Dikembangkan oleh David A. Huffman saat ia menjadi mahasiswa Ph.D. di MIT dan diterbitkan dalam makalah tahun 1952 berjudul "A Method for the Construction of Minimum-Redundancy Codes". ').repeat(4).trim()
+      },
+      kode: {
+        label: 'Kode Program (~3.200 kar)',
+        text: ('class HuffmanNode {\n  constructor(char, freq, left = null, right = null) {\n    this.char = char;\n    this.freq = freq;\n    this.left = left;\n    this.right = right;\n  }\n  isLeaf() {\n    return this.left === null && this.right === null;\n  }\n}\n\nfunction buildHuffmanTree(frequencies) {\n  const priorityQueue = [];\n  for (const [char, freq] of Object.entries(frequencies)) {\n    priorityQueue.push(new HuffmanNode(char, freq));\n  }\n  while (priorityQueue.length > 1) {\n    priorityQueue.sort((a, b) => a.freq - b.freq);\n    const leftNode = priorityQueue.shift();\n    const rightNode = priorityQueue.shift();\n    const merged = new HuffmanNode(null, leftNode.freq + rightNode.freq, leftNode, rightNode);\n    priorityQueue.push(merged);\n  }\n  return priorityQueue[0];\n}\n').repeat(4).trim()
+      },
+      json: {
+        label: 'Log Server JSON (~4.100 kar)',
+        text: ('{"timestamp":"2026-12-02T16:40:00Z","service":"huffman-compression-engine","level":"INFO","region":"ap-southeast-1","metrics":{"input_bytes":4096,"compressed_bytes":1842,"ratio":0.5503,"latency_ms":1.42},"status":200,"cache_hit":true}\n').repeat(17).trim()
+      },
+      dna: {
+        label: 'Sekuens DNA (~5.000 kar)',
+        text: ('ATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTT').repeat(20).trim()
+      }
+    };
+
+    const STORAGE_BENCHMARK_KEY = 'huffman_lab_benchmarks_v1';
+    const STORAGE_INSIGHTS_KEY = 'huffman_lab_insights_v1';
+
+    const DEFAULT_INSIGHTS = {
+      i1: 'Semakin tidak merata (miring/skewed) distribusi frekuensi karakter pada dataset, semakin tinggi rasio penghematan Huffman Coding. Karakter yang sangat sering muncul memperoleh panjang kode 1-2 bit, sedangkan karakter langka memperoleh kode lebih panjang sehingga rata-rata bit per simbol mendekati batas entropi Shannon.',
+      i2: 'Pada pengujian dataset berukuran 1 KB, 5 KB, 10 KB, hingga 50 KB dengan pola teks alami atau berulang, rasio kompresi cenderung stabil di kisaran 40% - 60%, sementara waktu konstruksi dan encoding menggunakan Min-Heap tetap jauh di bawah batas 500 ms.',
+      i3: 'Huffman Tree menjamin sifat prefix-free: tidak ada kode karakter yang menjadi awalan kode karakter lain karena setiap simbol hanya berada di simpul daun. Pada LCA Lab, simpul Lowest Common Ancestor antara dua daun merepresentasikan awalan bit (common prefix) bersama terpanjang.'
+    };
+
+    let currentDatasetLabel = 'Preset: ABRACADABRA';
+    let currentHuffmanState = null;
+    let animSteps = [];
+    let animCurrentStep = 0;
+    let animInterval = null;
+    let forceRenderLargeTree = false;
+    let lcaClickState = 'U';
+    let activeLCAGraph = null;
+    let benchmarkHistory = [];
+
+    const viewports = {
+      huff: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 },
+      lca: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 }
+    };
+
+    class MinHeap {
+      constructor(compareFn) {
+        this.items = [];
+        this.compare = compareFn;
+      }
+      size() {
+        return this.items.length;
+      }
+      push(val) {
+        this.items.push(val);
+        this._bubbleUp(this.items.length - 1);
+      }
+      pop() {
+        if (this.items.length === 0) return null;
+        const top = this.items[0];
+        const end = this.items.pop();
+        if (this.items.length > 0) {
+          this.items[0] = end;
+          this._sinkDown(0);
+        }
+        return top;
+      }
+      toArray() {
+        return this.items.slice();
+      }
+      _bubbleUp(idx) {
+        const item = this.items[idx];
+        while (idx > 0) {
+          const parentIdx = (idx - 1) >> 1;
+          const parent = this.items[parentIdx];
+          if (this.compare(item, parent) >= 0) break;
+          this.items[idx] = parent;
+          idx = parentIdx;
+        }
+        this.items[idx] = item;
+      }
+      _sinkDown(idx) {
+        const len = this.items.length;
+        const item = this.items[idx];
+        while (true) {
+          const leftIdx = (idx << 1) + 1;
+          const rightIdx = leftIdx + 1;
+          let smallest = idx;
+          if (leftIdx < len && this.compare(this.items[leftIdx], this.items[smallest]) < 0) {
+            smallest = leftIdx;
+          }
+          if (rightIdx < len && this.compare(this.items[rightIdx], this.items[smallest]) < 0) {
+            smallest = rightIdx;
+          }
+          if (smallest === idx) break;
+          this.items[idx] = this.items[smallest];
+          this.items[smallest] = item;
+          idx = smallest;
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function formatCharDisplay(ch) {
+      if (ch === ' ') return '␣ (Spasi)';
+      if (ch === '\n') return '↵ (Enter)';
+      if (ch === '\t') return '⇥ (Tab)';
+      if (ch === '\r') return '⏎ (CR)';
+      return ch;
+    }
+
+    function escapeXML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCharShort(ch) {
+      if (ch === ' ') return '␣';
+      if (ch === '\n') return '↵';
+      if (ch === '\t') return '⇥';
+      if (ch === '\r') return '⏎';
+      return escapeXML(ch);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tabId === 'analysis') {
+        renderMultiDatasetTable();
+        drawCompressionChart();
+      } else if (tabId === 'insight') {
+        updateDynamicInsightSummary();
+      } else if (tabId === 'lca') {
+        initLCATree();
+      }
+    }
+
+    function updateGlobalBadge(label, len) {
+      currentDatasetLabel = label;
+      document.getElementById('global-ds-badge').textContent = `${label} (${len.toLocaleString('id-ID')} kar)`;
+    }
+
+    function generateSampleTextOfSize(targetBytes) {
+      const base = LARGE_DATASETS.sastra.text + '\n' + LARGE_DATASETS.json.text.slice(0, 420) + '\n';
+      const repeats = Math.ceil(targetBytes / base.length);
+      return base.repeat(repeats).slice(0, targetBytes);
+    }
+
+    function selectPresetDataset(text, label) {
+      forceRenderLargeTree = false;
+      document.getElementById('huff-input').value = text;
+      updateGlobalBadge(label, text.length);
+      updateHuffmanAll(text);
+    }
+
+    function loadSizePresetKB(kb) {
+      forceRenderLargeTree = false;
+      const target = kb * 1024;
+      const txt = generateSampleTextOfSize(target);
+      document.getElementById('huff-input').value = txt;
+      updateGlobalBadge(`Preset ${kb} KB`, txt.length);
+      updateHuffmanAll(txt);
+      showToast(`Dataset ${kb} KB (${txt.length.toLocaleString('id-ID')} kar) dimuat.`);
+    }
+
+    function loadBuiltInLargeDataset(key) {
+      const ds = LARGE_DATASETS[key];
+      if (!ds) return;
+      forceRenderLargeTree = false;
+      document.getElementById('huff-input').value = ds.text;
+      updateGlobalBadge(ds.label, ds.text.length);
+      updateHuffmanAll(ds.text);
+    }
+
+    function onCustomTextInput(val) {
+      forceRenderLargeTree = false;
+      const text = val && val.length > 0 ? val : 'ABRACADABRA';
+      updateGlobalBadge('Teks Kustom', text.length);
+      updateHuffmanAll(text);
+    }
+
+    function processManualInput() {
+      const val = document.getElementById('huff-input').value;
+      const text = val && val.length > 0 ? val : 'ABRACADABRA';
+      if (!val) document.getElementById('huff-input').value = text;
+      updateGlobalBadge(currentDatasetLabel || 'Teks Kustom', text.length);
+      updateHuffmanAll(text);
+      showToast('Teks berhasil diproses & divisualisasikan.');
+    }
+
+    function resetToDefaultDataset() {
+      selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA');
+      showToast('Input direset ke ABRACADABRA.');
+    }
+
+    function duplicateCurrentInput() {
+      const el = document.getElementById('huff-input');
+      const cur = el.value || 'ABRACADABRA';
+      if (cur.length >= 60000) return;
+      forceRenderLargeTree = false;
+      const next = (cur + ' ' + cur).slice(0, 60000);
+      el.value = next;
+      updateGlobalBadge('Dataset Diperbesar 2x', next.length);
+      updateHuffmanAll(next);
+    }
+
+    function generateCustomLargeDataset() {
+      const targetSize = parseInt(document.getElementById('custom-ds-size').value, 10) || 10000;
+      const pattern = document.getElementById('custom-ds-pattern').value;
+      const currentTxt = (document.getElementById('huff-input').value || 'ABRACADABRA').trim() || 'ABRACADABRA';
+
+      let generated = '';
+      if (pattern === 'repeat_input') {
+        const base = currentTxt + ' ';
+        const repeats = Math.ceil(targetSize / base.length);
+        generated = base.repeat(repeats).slice(0, targetSize);
+      } else if (pattern === 'skewed') {
+        const weightedPool = 'EEEEEEEEEEEEAAAAAAAAA         TTTTTTTIIIIIIINNNNNNOOOOOOSSSSSRRRRRLLLLDDDDCCCCUUUUGGGPPPMMMBBFFHHVVWWYYKKJJXXQQZZ0123456789.,;:-_()[]{}';
+        const chars = new Array(targetSize);
+        for (let i = 0; i < targetSize; i++) {
+          chars[i] = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+        }
+        generated = chars.join('');
+      } else {
+        const uniformPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ';
+        const chars = new Array(targetSize);
+        for (let i = 0; i < targetSize; i++) {
+          chars[i] = uniformPool[Math.floor(Math.random() * uniformPool.length)];
+        }
+        generated = chars.join('');
+      }
+
+      forceRenderLargeTree = false;
+      document.getElementById('huff-input').value = generated;
+      updateGlobalBadge(`Dataset Kustom (${(generated.length / 1024).toFixed(1)} KB)`, generated.length);
+      updateHuffmanAll(generated);
+      showToast(`Dataset kustom ${generated.length.toLocaleString('id-ID')} karakter dibuat.`);
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = (e.target.result || '').slice(0, 60000);
+        if (!content) return;
+        forceRenderLargeTree = false;
+        document.getElementById('huff-input').value = content;
+        updateGlobalBadge(`File: ${file.name}`, content.length);
+        updateHuffmanAll(content);
+        showToast(`File "${file.name}" berhasil dimuat.`);
+      };
+      reader.readAsText(file);
+    }
+
+    function buildHuffmanWithSteps(text, recordSteps = true) {
+      if (!text || text.length === 0) text = 'ABRACADABRA';
+      const tStart = performance.now();
+
+      const freqMap = Object.create(null);
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        freqMap[ch] = (freqMap[ch] || 0) + 1;
+      }
+
+      let idCounter = 0;
+      const sortedKeys = Object.keys(freqMap).sort();
+      const comparator = (a, b) => a.freq - b.freq || a.order - b.order;
+      const heap = new MinHeap(comparator);
+
+      const initialForest = sortedKeys.map(ch => {
+        const node = {
+          id: 'N' + (++idCounter),
+          order: idCounter,
+          char: ch,
+          freq: freqMap[ch],
+          left: null,
+          right: null,
+          parent: null,
+          depth: 0
+        };
+        heap.push(node);
+        return node;
+      });
+
+      const steps = [];
+      const shouldRecord = recordSteps && sortedKeys.length <= 45;
+      const cloneForest = (arr, highlightId = null, desc = '') => ({
+        forest: arr.slice().sort((a, b) => a.freq - b.freq || a.order - b.order).map(n => ({ ...n })),
+        highlightId,
+        desc
+      });
+
+      if (shouldRecord) {
+        steps.push(cloneForest(initialForest, null, `Inisialisasi ${initialForest.length} simpul daun ke dalam Min-Heap.`));
+      }
+
+      let root;
+      if (heap.size() === 1) {
+        const single = heap.pop();
+        root = {
+          id: 'N' + (++idCounter),
+          order: idCounter,
+          char: null,
+          freq: single.freq,
+          left: single,
+          right: null,
+          parent: null,
+          depth: 0
+        };
+        single.parent = root;
+        if (shouldRecord) {
+          steps.push(cloneForest([root], root.id, `Membentuk akar tunggal untuk simbol "${formatCharShort(single.char)}" (freq=${single.freq}).`));
+        }
+      } else {
+        while (heap.size() > 1) {
+          const left = heap.pop();
+          const right = heap.pop();
+          const merged = {
+            id: 'N' + (++idCounter),
+            order: idCounter,
+            char: null,
+            freq: left.freq + right.freq,
+            left,
+            right,
+            parent: null,
+            depth: 0
+          };
+          left.parent = merged;
+          right.parent = merged;
+          heap.push(merged);
+
+          if (shouldRecord) {
+            const lName = left.char !== null ? `"${formatCharShort(left.char)}"(${left.freq})` : `Node(${left.freq})`;
+            const rName = right.char !== null ? `"${formatCharShort(right.char)}"(${right.freq})` : `Node(${right.freq})`;
+            steps.push(cloneForest(
+              heap.toArray(),
+              merged.id,
+              `Extract-Min 2x: ${lName} + ${rName} -> Node baru (${merged.freq}).`
+            ));
+          }
+        }
+        root = heap.pop();
+      }
+
+      if (!shouldRecord) {
+        steps.push({
+          forest: [root],
+          highlightId: root.id,
+          desc: `Pohon Huffman selesai dibangun (${sortedKeys.length} simbol unik).`
+        });
+      }
+
+      const codes = Object.create(null);
+      const leafNodes = [];
+      const allNodes = [];
+
+      function traverseAssign(node, prefix, d) {
+        if (!node) return;
+        node.depth = d;
+        node.codePrefix = prefix;
+        allNodes.push(node);
+        if (node.char !== null) {
+          codes[node.char] = prefix || '0';
+          leafNodes.push(node);
+          return;
+        }
+        traverseAssign(node.left, prefix + '0', d + 1);
+        traverseAssign(node.right, prefix + '1', d + 1);
+      }
+      traverseAssign(root, '', 0);
+
+      const encodedChunks = new Array(text.length);
+      const encodedParts = [];
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const c = codes[ch];
+        encodedChunks[i] = c;
+        if (i < 24) encodedParts.push({ char: ch, code: c });
+      }
+      const encodedStr = encodedChunks.join('');
+
+      const decodedStr = decodeBitString(encodedStr, root);
+      const isLossless = decodedStr === text;
+
+      const totalChars = text.length;
+      let entropy = 0;
+      let avgBitLen = 0;
+      for (let i = 0; i < sortedKeys.length; i++) {
+        const ch = sortedKeys[i];
+        const p = freqMap[ch] / totalChars;
+        entropy += -p * Math.log2(p);
+        avgBitLen += p * codes[ch].length;
+      }
+
+      const runtimeMs = Math.max(0.05, performance.now() - tStart);
+
+      return {
+        text,
+        freqMap,
+        uniqueCount: sortedKeys.length,
+        root,
+        codes,
+        leafNodes,
+        allNodes,
+        steps,
+        encodedStr,
+        encodedParts,
+        decodedStr,
+        isLossless,
+        entropy,
+        avgBitLen,
+        runtimeMs
+      };
+    }
+
+    function decodeBitString(bitStr, root) {
+      if (!root || !bitStr) return '';
+      const out = [];
+      let curr = root;
+      for (let i = 0; i < bitStr.length; i++) {
+        const bit = bitStr[i];
+        if (bit !== '0' && bit !== '1') continue;
+        curr = bit === '0' ? curr.left : curr.right;
+        if (!curr) {
+          curr = root;
+          continue;
+        }
+        if (curr.char !== null) {
+          out.push(curr.char);
+          curr = root;
+        }
+      }
+      return out.join('');
+    }
+
+    function renderHuffmanForestSVG(forest, highlightId = null) {
+      const container = document.getElementById('huff-tree-container');
+      const guardBadge = document.getElementById('huff-tree-guard-badge');
+      if (!forest || forest.length === 0) return;
+
+      const uniqueCount = currentHuffmanState ? currentHuffmanState.uniqueCount : 0;
+      const textLen = currentHuffmanState ? currentHuffmanState.text.length : 0;
+      const shouldGuard = !forceRenderLargeTree && (textLen > 1024 && uniqueCount > 24);
+
+      if (shouldGuard) {
+        guardBadge.className = 'badge badge-amber';
+        guardBadge.textContent = 'Large-Tree Guard Aktif (> 1 KB)';
+        container.innerHTML = `
+          <div class="tree-guard-overlay">
+            <span class="badge badge-amber">Optimasi Performa Dataset Besar</span>
+            <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">Dataset berukuran ${(textLen / 1024).toFixed(1)} KB (${uniqueCount} simbol unik)</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Visualisasi SVG penuh disembunyikan sementara agar browser tetap responsif di bawah 500 ms. Tabel frekuensi, bit stream, dan metrik kompresi tetap aktif 100%.</p>
+            <button type="button" class="btn btn-primary" onclick="forceShowLargeHuffmanTree()">Tetap Tampilkan Pohon SVG</button>
+          </div>
+        `;
+        return;
+      }
+
+      guardBadge.className = 'badge badge-emerald';
+      guardBadge.textContent = 'Mode Visual Penuh';
+
+      function countLeaves(n) {
+        if (!n) return 0;
+        if (!n.left && !n.right) return 1;
+        return countLeaves(n.left) + countLeaves(n.right);
+      }
+      function getDepth(n) {
+        if (!n) return 0;
+        return 1 + Math.max(getDepth(n.left), getDepth(n.right));
+      }
+
+      const totalLeaves = forest.reduce((acc, tree) => acc + countLeaves(tree), 0);
+      const maxDepth = Math.max(...forest.map(t => getDepth(t)));
+
+      const spacingX = totalLeaves > 24 ? 46 : 68;
+      const spacingY = maxDepth > 7 ? 62 : 76;
+
+      let leafCursor = 0;
+      const coords = new Map();
+
+      function layoutTree(node, level) {
+        if (!node) return;
+        layoutTree(node.left, level + 1);
+        layoutTree(node.right, level + 1);
+        let x;
+        if (!node.left && !node.right) {
+          x = leafCursor * spacingX + 46;
+          leafCursor++;
+        } else if (node.left && node.right) {
+          x = (coords.get(node.left.id).x + coords.get(node.right.id).x) / 2;
+        } else if (node.left) {
+          x = coords.get(node.left.id).x + 28;
+        } else {
+          x = coords.get(node.right.id).x - 28;
+        }
+        const y = level * spacingY + 42;
+        coords.set(node.id, { x, y, node });
+      }
+
+      forest.forEach((rootNode, idx) => {
+        layoutTree(rootNode, 0);
+        if (idx < forest.length - 1) leafCursor += 0.35;
+      });
+
+      const width = Math.max(560, leafCursor * spacingX + 50);
+      const height = Math.max(340, maxDepth * spacingY + 42);
+
+      let edgesSvg = '';
+      let nodesSvg = '';
+
+      coords.forEach(({ x, y, node }) => {
+        if (node.left && coords.has(node.left.id)) {
+          const ch = coords.get(node.left.id);
+          const mx = (x + ch.x) / 2 - 9;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="#64748b" stroke-width="2" />
+            <rect x="${mx - 8}" y="${my - 9}" width="16" height="15" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1" />
+            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#4338ca">0</text>
+          `;
+        }
+        if (node.right && coords.has(node.right.id)) {
+          const ch = coords.get(node.right.id);
+          const mx = (x + ch.x) / 2 + 9;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="#64748b" stroke-width="2" />
+            <rect x="${mx - 8}" y="${my - 9}" width="16" height="15" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#047857">1</text>
+          `;
+        }
+      });
+
+      coords.forEach(({ x, y, node }) => {
+        const isLeaf = node.char !== null;
+        const isHighlight = node.id === highlightId;
+        if (isLeaf) {
+          const disp = formatCharShort(node.char);
+          const fill = isHighlight ? '#fde047' : '#d1fae5';
+          const stroke = isHighlight ? '#ea580c' : '#059669';
+          nodesSvg += `
+            <g transform="translate(${x}, ${y})">
+              <rect x="-21" y="-19" width="42" height="38" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.4" />
+              <text y="-2" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#064e3b">${disp}</text>
+              <text y="12" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#047857">${node.freq}</text>
+            </g>
+          `;
+        } else {
+          const fill = isHighlight ? '#fde047' : '#e0e7ff';
+          const stroke = isHighlight ? '#ea580c' : '#4338ca';
+          nodesSvg += `
+            <g transform="translate(${x}, ${y})">
+              <circle r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+              <text y="4" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#1e1b4b">${node.freq}</text>
+            </g>
+          `;
+        }
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" style="width: 100%; height: auto; max-height: 440px;" xmlns="http://www.w3.org/2000/svg">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function forceShowLargeHuffmanTree() {
+      forceRenderLargeTree = true;
+      renderCurrentAnimationFrame();
+    }
+
+    function renderCurrentAnimationFrame() {
+      if (!animSteps || animSteps.length === 0) return;
+      const stepObj = animSteps[animCurrentStep];
+      renderHuffmanForestSVG(stepObj.forest, stepObj.highlightId);
+      document.getElementById('huff-step-desc').textContent = stepObj.desc;
+      document.getElementById('huff-step-counter').textContent = `Step ${animCurrentStep + 1}/${animSteps.length}`;
+    }
+
+    function playHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      if (animCurrentStep >= animSteps.length - 1) {
+        animCurrentStep = 0;
+        renderCurrentAnimationFrame();
+      }
+      const speed = parseInt(document.getElementById('anim-speed').value, 10) || 750;
+      animInterval = setInterval(() => {
+        if (animCurrentStep < animSteps.length - 1) {
+          animCurrentStep++;
+          renderCurrentAnimationFrame();
+        } else {
+          pauseHuffmanAnimation();
+        }
+      }, speed);
+    }
+
+    function pauseHuffmanAnimation() {
+      if (animInterval) {
+        clearInterval(animInterval);
+        animInterval = null;
+      }
+    }
+
+    function stepHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      if (animCurrentStep < animSteps.length - 1) {
+        animCurrentStep++;
+        renderCurrentAnimationFrame();
+      }
+    }
+
+    function resetHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      animCurrentStep = 0;
+      renderCurrentAnimationFrame();
+    }
+
+    function applyViewportTransform(key) {
+      const vp = viewports[key];
+      const panEl = document.getElementById(key === 'huff' ? 'huff-tree-pan' : 'lca-tree-pan');
+      const zoomLabel = document.getElementById(key === 'huff' ? 'huff-zoom-label' : 'lca-zoom-label');
+      if (panEl) {
+        panEl.style.transform = `translate(${vp.x}px, ${vp.y}px) scale(${vp.scale})`;
+      }
+      if (zoomLabel) {
+        zoomLabel.textContent = `${Math.round(vp.scale * 100)}%`;
+      }
+    }
+
+    function adjustTreeZoom(key, delta) {
+      const vp = viewports[key];
+      vp.scale = Math.min(2.8, Math.max(0.45, +(vp.scale + delta).toFixed(2)));
+      applyViewportTransform(key);
+    }
+
+    function resetTreeViewport(key) {
+      viewports[key].scale = 1;
+      viewports[key].x = 0;
+      viewports[key].y = 0;
+      applyViewportTransform(key);
+    }
+
+    function setupPanZoomStage(key, stageId) {
+      const stage = document.getElementById(stageId);
+      if (!stage) return;
+      const vp = viewports[key];
+
+      stage.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        adjustTreeZoom(key, delta);
+      }, { passive: false });
+
+      stage.addEventListener('mousedown', e => {
+        if (e.target.closest('.svg-node-clickable')) return;
+        vp.dragging = true;
+        vp.startX = e.clientX - vp.x;
+        vp.startY = e.clientY - vp.y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!vp.dragging) return;
+        vp.x = e.clientX - vp.startX;
+        vp.y = e.clientY - vp.startY;
+        applyViewportTransform(key);
+      });
+
+      window.addEventListener('mouseup', () => {
+        vp.dragging = false;
+      });
+    }
+
+    function updateHuffmanAll(rawText) {
+      pauseHuffmanAnimation();
+      const text = rawText && rawText.length > 0 ? rawText : 'ABRACADABRA';
+      const state = buildHuffmanWithSteps(text, true);
+      currentHuffmanState = state;
+      animSteps = state.steps;
+      animCurrentStep = animSteps.length - 1;
+
+      const origBits = state.text.length * 8;
+      const compBits = state.encodedStr.length;
+      const compRatio = origBits > 0 ? ((compBits / origBits) * 100).toFixed(1) : '0.0';
+      const savingPct = origBits > 0 ? (((origBits - compBits) / origBits) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('metric-chars').textContent = `${state.text.length.toLocaleString('id-ID')} kar`;
+      document.getElementById('metric-unique').textContent = `${state.uniqueCount} karakter unik`;
+      document.getElementById('metric-orig-bits').textContent = `${origBits.toLocaleString('id-ID')} bit`;
+      document.getElementById('metric-comp-bits').textContent = `${compBits.toLocaleString('id-ID')} bit`;
+      document.getElementById('metric-comp-ratio').textContent = `Rasio ukuran ${compRatio}%`;
+      document.getElementById('metric-saving').textContent = `${savingPct}%`;
+      document.getElementById('metric-entropy').textContent = `${state.entropy.toFixed(2)} bit`;
+      document.getElementById('metric-avglen').textContent = `Rata-rata ${state.avgBitLen.toFixed(2)} bit/sim`;
+      document.getElementById('metric-runtime').textContent = `${state.runtimeMs.toFixed(2)} ms`;
+
+      const sortedChars = Object.keys(state.freqMap).sort((a, b) => state.freqMap[b] - state.freqMap[a] || a.localeCompare(b));
+      document.getElementById('huff-unique-badge').textContent = `${sortedChars.length} Karakter Unik`;
+      document.getElementById('input-stats-pill').textContent = `${state.text.length.toLocaleString('id-ID')} kar • ${sortedChars.length} unik`;
+
+      document.getElementById('huff-table-body').innerHTML = sortedChars.map(ch => {
+        const freq = state.freqMap[ch];
+        const code = state.codes[ch];
+        return `
+          <tr>
+            <td class="mono" style="font-weight: 700;">${escapeXML(formatCharDisplay(ch))}</td>
+            <td class="text-center" style="font-weight: 700;">${freq.toLocaleString('id-ID')}</td>
+            <td><span class="code-pill">${code}</span></td>
+            <td class="text-right mono">${(freq * code.length).toLocaleString('id-ID')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      resetTreeViewport('huff');
+      renderCurrentAnimationFrame();
+
+      const previewBits = state.encodedStr.length > 350
+        ? state.encodedStr.slice(0, 350) + ` ... (+${(state.encodedStr.length - 350).toLocaleString('id-ID')} bit lagi)`
+        : state.encodedStr;
+      document.getElementById('huff-encoded-bits').textContent = previewBits;
+      document.getElementById('huff-decode-input').value = state.encodedStr;
+
+      document.getElementById('huff-segmented-bits').innerHTML = state.encodedParts.slice(0, 22).map(p => `
+        <span class="seg-chip">
+          <strong>${formatCharShort(p.char)}</strong>:<span style="color: var(--primary); font-weight: 700;">${p.code}</span>
+        </span>
+      `).join('');
+
+      renderDecodeBox(state.decodedStr, state.isLossless, state.text.length);
+      runSearchAndCompressionBenchmark();
+    }
+
+    function renderDecodeBox(decodedText, isExactMatch, origLen) {
+      const box = document.getElementById('huff-decode-status');
+      const badge = document.getElementById('huff-lossless-badge');
+      const outEl = document.getElementById('huff-decoded-text');
+      const preview = decodedText.length > 180 ? decodedText.slice(0, 180) + ` ... (${decodedText.length.toLocaleString('id-ID')} kar)` : decodedText;
+      outEl.textContent = preview || '(Kosong)';
+
+      if (isExactMatch) {
+        box.classList.remove('error');
+        badge.className = 'badge badge-emerald';
+        badge.textContent = `100% Lossless Cocok (${origLen.toLocaleString('id-ID')} kar)`;
+      } else {
+        box.classList.add('error');
+        badge.className = 'badge badge-rose';
+        badge.textContent = 'Bit Stream Kustom / Tidak Sama dengan Input';
+      }
+    }
+
+    function runInteractiveDecode() {
+      if (!currentHuffmanState) return;
+      const bitInput = document.getElementById('huff-decode-input').value.trim();
+      const decoded = decodeBitString(bitInput, currentHuffmanState.root);
+      const isExact = decoded === currentHuffmanState.text;
+      renderDecodeBox(decoded, isExact, currentHuffmanState.text.length);
+      showToast(isExact ? 'Decode sukses: 100% cocok dengan teks asli!' : 'Decode selesai pada bit stream kustom.');
+    }
+
+    function copyBitStream() {
+      if (!currentHuffmanState) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentHuffmanState.encodedStr).then(() => showToast('Bit stream disalin ke clipboard.'));
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = currentHuffmanState.encodedStr;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Bit stream disalin.');
+      }
+    }
+
+    function loadBenchmarkHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_BENCHMARK_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function persistBenchmarkHistory() {
+      try {
+        localStorage.setItem(STORAGE_BENCHMARK_KEY, JSON.stringify(benchmarkHistory));
+      } catch (e) {}
+    }
+
+    function buildBenchmarkEntry(label, state) {
+      const origBits = state.text.length * 8;
+      const compBits = state.encodedStr.length;
+      const savingPct = origBits > 0 ? +(((origBits - compBits) / origBits) * 100).toFixed(2) : 0;
+      const sizeKB = +(state.text.length / 1024).toFixed(2);
+      return {
+        id: Date.now() + Math.random().toString(16).slice(2, 6),
+        label,
+        chars: state.text.length,
+        sizeKB,
+        origBits,
+        compBits,
+        savingPct,
+        runtimeMs: +state.runtimeMs.toFixed(2)
+      };
+    }
+
+    function saveCurrentToBenchmarkTable() {
+      if (!currentHuffmanState) return;
+      const entry = buildBenchmarkEntry(currentDatasetLabel, currentHuffmanState);
+      benchmarkHistory.push(entry);
+      persistBenchmarkHistory();
+      renderMultiDatasetTable();
+      drawCompressionChart();
+      updateDynamicInsightSummary();
+      showToast(`"${currentDatasetLabel}" disimpan ke Tabel Analisis.`);
+    }
+
+    function runStandardSizeBenchmarkSuite() {
+      const sizesKB = [1, 5, 10, 50];
+      sizesKB.forEach(kb => {
+        const txt = generateSampleTextOfSize(kb * 1024);
+        const st = buildHuffmanWithSteps(txt, false);
+        const entry = buildBenchmarkEntry(`Uji Standar ${kb} KB`, st);
+        const existingIdx = benchmarkHistory.findIndex(item => item.label === entry.label);
+        if (existingIdx >= 0) benchmarkHistory[existingIdx] = entry;
+        else benchmarkHistory.push(entry);
+      });
+      persistBenchmarkHistory();
+      renderMultiDatasetTable();
+      drawCompressionChart();
+      updateDynamicInsightSummary();
+      showToast('Benchmark 1 KB, 5 KB, 10 KB & 50 KB selesai dijalankan.');
+    }
+
+    function deleteBenchmarkRow(idx) {
+      benchmarkHistory.splice(idx, 1);
+      persistBenchmarkHistory();
+      renderMultiDatasetTable();
+      drawCompressionChart();
+      updateDynamicInsightSummary();
+    }
+
+    function clearBenchmarkHistory() {
+      benchmarkHistory = [];
+      persistBenchmarkHistory();
+      renderMultiDatasetTable();
+      drawCompressionChart();
+      updateDynamicInsightSummary();
+      showToast('Riwayat pengujian dibersihkan.');
+    }
+
+    function renderMultiDatasetTable() {
+      const tbody = document.getElementById('multi-dataset-tbody');
+      const badge = document.getElementById('benchmark-count-badge');
+      badge.textContent = `${benchmarkHistory.length} Pengujian`;
+
+      if (benchmarkHistory.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center" style="padding: 24px; color: var(--text-muted);">
+              Belum ada data pengujian. Klik <strong>"Jalankan Benchmark 1–50 KB"</strong> atau <strong>"Simpan Dataset Aktif"</strong>.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = benchmarkHistory.map((row, idx) => `
+        <tr>
+          <td>
+            <div style="font-weight: 700; color: var(--text-main);">${escapeXML(row.label)}</div>
+            <div style="font-size: 0.7rem; color: var(--text-muted);">${row.chars.toLocaleString('id-ID')} kar (${row.sizeKB.toFixed(2)} KB)</div>
+          </td>
+          <td class="text-right mono">${row.origBits.toLocaleString('id-ID')}</td>
+          <td class="text-right mono" style="color: var(--primary); font-weight: 700;">${row.compBits.toLocaleString('id-ID')}</td>
+          <td class="text-right"><span class="badge badge-emerald mono">${row.savingPct.toFixed(1)}%</span></td>
+          <td class="text-right mono">${row.runtimeMs.toFixed(2)} ms</td>
+          <td class="text-center">
+            <button type="button" class="btn btn-sm btn-soft-rose" onclick="deleteBenchmarkRow(${idx})">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function drawCompressionChart() {
+      const canvas = document.getElementById('compression-line-chart');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(320, parent.clientWidth - 20);
+      const h = Math.max(240, parent.clientHeight - 20);
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 26, right: 24, bottom: 42, left: 52 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '600 11px sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right';
+
+      for (let i = 0; i <= 5; i++) {
+        const yVal = i * 20;
+        const y = pad.top + plotH - (yVal / 100) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillText(yVal + '%', pad.left - 8, y + 4);
+      }
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ukuran Data (KB)', pad.left + plotW / 2, h - 8);
+
+      ctx.save();
+      ctx.translate(14, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Penghematan (%)', 0, 0);
+      ctx.restore();
+
+      const points = benchmarkHistory
+        .slice()
+        .sort((a, b) => a.sizeKB - b.sizeKB);
+
+      if (points.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada titik data — jalankan benchmark 1-50 KB untuk melihat grafik.', pad.left + plotW / 2, pad.top + plotH / 2);
+        return;
+      }
+
+      const maxKB = Math.max(1, ...points.map(p => p.sizeKB));
+
+      const coords = points.map((pt, idx) => {
+        const x = points.length === 1
+          ? pad.left + plotW / 2
+          : pad.left + (pt.sizeKB / maxKB) * plotW;
+        const clampedY = Math.max(0, Math.min(100, pt.savingPct));
+        const y = pad.top + plotH - (clampedY / 100) * plotH;
+        return { x, y, pt, idx };
+      });
+
+      if (coords.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, pad.top + plotH);
+        coords.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(67, 56, 202, 0.10)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, coords[0].y);
+        for (let i = 1; i < coords.length; i++) {
+          ctx.lineTo(coords[i].x, coords[i].y);
+        }
+        ctx.strokeStyle = '#4338ca';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+
+      coords.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#059669';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 10.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${c.pt.savingPct.toFixed(1)}%`, c.x, Math.max(14, c.y - 10));
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 10px monospace';
+        ctx.fillText(`${c.pt.sizeKB.toFixed(1)}KB`, c.x, pad.top + plotH + 16);
+      });
+    }
+
+    function runSearchAndCompressionBenchmark() {
+      if (!currentHuffmanState) return;
+      const { text, codes, root, entropy, avgBitLen, encodedStr } = currentHuffmanState;
+      const charsList = Object.keys(codes);
+      const sortedChars = [...charsList].sort();
+      const tableArray = charsList.map(c => ({ char: c, code: codes[c] }));
+      const sampleQueries = Array.from({ length: 10000 }, (_, i) => text[i % text.length]);
+
+      const t0Linear = performance.now();
+      let dummy1 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        const q = sampleQueries[i];
+        for (let j = 0; j < tableArray.length; j++) {
+          if (tableArray[j].char === q) {
+            dummy1 += tableArray[j].code.length;
+            break;
+          }
+        }
+      }
+      const timeLinear = Math.max(0.02, performance.now() - t0Linear);
+
+      const t0Bin = performance.now();
+      let dummy2 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        const q = sampleQueries[i];
+        let lo = 0, hi = sortedChars.length - 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (sortedChars[mid] === q) { dummy2 += mid; break; }
+          else if (sortedChars[mid] < q) lo = mid + 1;
+          else hi = mid - 1;
+        }
+      }
+      const timeBinary = Math.max(0.015, performance.now() - t0Bin);
+
+      const sampleBits = encodedStr.slice(0, Math.min(encodedStr.length, 20000));
+      const t0Tree = performance.now();
+      let cur = root, decodedCount = 0;
+      for (let i = 0; i < sampleBits.length; i++) {
+        cur = sampleBits[i] === '0' ? cur.left : cur.right;
+        if (cur && cur.char !== null) {
+          decodedCount++;
+          cur = root;
+        }
+      }
+      const timeTree = Math.max(0.015, performance.now() - t0Tree);
+
+      const t0Hash = performance.now();
+      let dummy3 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        dummy3 += codes[sampleQueries[i]].length;
+      }
+      const timeHash = Math.max(0.01, performance.now() - t0Hash);
+
+      const maxT = Math.max(timeLinear, timeBinary, timeTree, timeHash);
+      const benchItems = [
+        { label: 'Pencarian Linear Tabel Kode — O(k)', time: timeLinear, color: '#e11d48' },
+        { label: 'Binary Search Tabel Terurut — O(log k)', time: timeBinary, color: '#d97706' },
+        { label: 'Penelusuran Pohon Huffman (Tree Walk) — O(h)', time: timeTree, color: '#4338ca' },
+        { label: 'Direct Hash Map Lookup — O(1)', time: timeHash, color: '#059669' }
+      ];
+
+      document.getElementById('search-benchmark-bars').innerHTML = benchItems.map(b => {
+        const w = Math.min(100, Math.max(8, (b.time / maxT) * 100));
+        return `
+          <div>
+            <div class="toolbar-row" style="font-size: 0.76rem; font-weight: 700;">
+              <span>${b.label}</span>
+              <span class="mono">${b.time.toFixed(3)} ms</span>
+            </div>
+            <div class="bench-bar-track">
+              <div class="bench-bar-fill" style="width:${w}%; background:${b.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const origBits = text.length * 8;
+      const compBits = encodedStr.length;
+      const compRatioPct = ((compBits / origBits) * 100).toFixed(1);
+      const spaceSavingPct = (((origBits - compBits) / origBits) * 100).toFixed(1);
+      const redundancy = Math.max(0, avgBitLen - entropy).toFixed(3);
+      const treeHeight = Math.max(...currentHuffmanState.allNodes.map(n => n.depth));
+
+      document.getElementById('compression-analytics-cards').innerHTML = `
+        <div class="metric-card" style="background: var(--primary-soft); border-color: var(--primary-border);">
+          <div class="metric-label" style="color: var(--primary);">Rasio Kompresi</div>
+          <div class="metric-value">${compRatioPct}%</div>
+          <div class="metric-sub">Hemat ${spaceSavingPct}% (${origBits.toLocaleString('id-ID')} &rarr; ${compBits.toLocaleString('id-ID')} bit)</div>
+        </div>
+        <div class="metric-card" style="background: var(--emerald-soft); border-color: var(--emerald-border);">
+          <div class="metric-label" style="color: var(--emerald-hover);">Redundansi Kode</div>
+          <div class="metric-value">+${redundancy} bit</div>
+          <div class="metric-sub">Entropi H=${entropy.toFixed(3)} vs Aktual=${avgBitLen.toFixed(3)}</div>
+        </div>
+        <div class="metric-card" style="background: var(--amber-soft); border-color: var(--amber-border);">
+          <div class="metric-label" style="color: #92400e;">Tinggi Pohon</div>
+          <div class="metric-value">${treeHeight} level</div>
+          <div class="metric-sub">Kode terpanjang (${treeHeight} bit)</div>
+        </div>
+        <div class="metric-card" style="background: var(--bg-subtle);">
+          <div class="metric-label">Total Simpul (2k - 1)</div>
+          <div class="metric-value">${currentHuffmanState.allNodes.length} node</div>
+          <div class="metric-sub">${charsList.length} daun + ${currentHuffmanState.allNodes.length - charsList.length} internal</div>
+        </div>
+      `;
+
+      const fixedBitsPerSymbol = Math.max(1, Math.ceil(Math.log2(charsList.length)));
+      const fixedTotalBits = text.length * fixedBitsPerSymbol;
+      const shannonLimitBits = Math.ceil(text.length * entropy);
+
+      const comparisonSchemes = [
+        { name: 'Standar ASCII (Fixed 8-bit)', bps: '8.00 bit', total: origBits, highlight: false },
+        { name: `Fixed-Length Minimal (ceil(log2(${charsList.length})))`, bps: `${fixedBitsPerSymbol.toFixed(2)} bit`, total: fixedTotalBits, highlight: false },
+        { name: 'Huffman Coding (Variable Prefix-Free)', bps: `${avgBitLen.toFixed(2)} bit`, total: compBits, highlight: true },
+        { name: 'Batas Teoritis Entropi Shannon (H)', bps: `${entropy.toFixed(2)} bit`, total: shannonLimitBits, highlight: false }
+      ];
+
+      document.getElementById('compression-comparison-tbody').innerHTML = comparisonSchemes.map(s => {
+        const ratioVal = ((s.total / origBits) * 100).toFixed(1);
+        const saveVal = (((origBits - s.total) / origBits) * 100).toFixed(1);
+        return `
+          <tr class="${s.highlight ? 'row-highlight' : ''}">
+            <td>${s.name}</td>
+            <td class="text-right mono">${s.bps}</td>
+            <td class="text-right mono">${s.total.toLocaleString('id-ID')} bit</td>
+            <td class="text-right mono">${ratioVal}%</td>
+            <td class="text-right">
+              <span class="badge ${parseFloat(saveVal) > 0 ? 'badge-emerald' : 'badge-neutral'} mono">
+                ${parseFloat(saveVal) > 0 ? '+' + saveVal + '%' : '0.0%'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const lenCounts = {};
+      charsList.forEach(ch => {
+        const l = codes[ch].length;
+        lenCounts[l] = (lenCounts[l] || 0) + 1;
+      });
+      const sortedLens = Object.keys(lenCounts).map(Number).sort((a, b) => a - b);
+      const maxCount = Math.max(...Object.values(lenCounts));
+
+      document.getElementById('bit-length-distribution').innerHTML = sortedLens.map(len => {
+        const cnt = lenCounts[len];
+        const pct = Math.max(10, (cnt / maxCount) * 100);
+        return `
+          <div>
+            <div class="toolbar-row" style="font-size: 0.74rem; font-weight: 600;">
+              <span class="mono">Panjang ${len} bit</span>
+              <span>${cnt} simbol</span>
+            </div>
+            <div class="bench-bar-track" style="height: 7px;">
+              <div class="bench-bar-fill" style="width:${pct}%; background: var(--primary);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadInsightsFromStorage() {
+      let data = { ...DEFAULT_INSIGHTS };
+      try {
+        const raw = localStorage.getItem(STORAGE_INSIGHTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            data = { ...data, ...parsed };
+          }
+        }
+      } catch (e) {}
+      document.getElementById('insight-text-1').value = data.i1;
+      document.getElementById('insight-text-2').value = data.i2;
+      document.getElementById('insight-text-3').value = data.i3;
+    }
+
+    function saveInsightsToStorage() {
+      const payload = {
+        i1: document.getElementById('insight-text-1').value,
+        i2: document.getElementById('insight-text-2').value,
+        i3: document.getElementById('insight-text-3').value
+      };
+      try {
+        localStorage.setItem(STORAGE_INSIGHTS_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      showToast('Catatan insight disimpan.');
+    }
+
+    function resetInsightsDefault() {
+      document.getElementById('insight-text-1').value = DEFAULT_INSIGHTS.i1;
+      document.getElementById('insight-text-2').value = DEFAULT_INSIGHTS.i2;
+      document.getElementById('insight-text-3').value = DEFAULT_INSIGHTS.i3;
+      saveInsightsToStorage();
+      showToast('Insight dikembalikan ke bawaan.');
+    }
+
+    function updateDynamicInsightSummary() {
+      const box = document.getElementById('dynamic-insight-summary');
+      if (!currentHuffmanState) return;
+      const origBits = currentHuffmanState.text.length * 8;
+      const compBits = currentHuffmanState.encodedStr.length;
+      const saving = origBits > 0 ? (((origBits - compBits) / origBits) * 100).toFixed(1) : '0.0';
+
+      let benchText = 'Belum ada riwayat di Tabel Analisis Multi-Dataset.';
+      if (benchmarkHistory.length > 0) {
+        const avgSaving = (benchmarkHistory.reduce((acc, r) => acc + r.savingPct, 0) / benchmarkHistory.length).toFixed(1);
+        const maxRow = benchmarkHistory.reduce((best, r) => (r.savingPct > best.savingPct ? r : best), benchmarkHistory[0]);
+        benchText = `Dari <strong>${benchmarkHistory.length} pengujian</strong> tersimpan, rata-rata penghematan ruang mencapai <strong>${avgSaving}%</strong> dengan penghematan tertinggi pada <strong>${escapeXML(maxRow.label)} (${maxRow.savingPct.toFixed(1)}%)</strong>.`;
+      }
+
+      box.innerHTML = `
+        <div><strong>Ringkasan Otomatis Saat Ini (${escapeXML(currentDatasetLabel)}):</strong> ${currentHuffmanState.text.length.toLocaleString('id-ID')} karakter (${currentHuffmanState.uniqueCount} simbol unik) dikompresi dari ${origBits.toLocaleString('id-ID')} bit menjadi ${compBits.toLocaleString('id-ID')} bit (hemat <strong>${saving}%</strong>) dalam <strong>${currentHuffmanState.runtimeMs.toFixed(2)} ms</strong>.</div>
+        <div style="margin-top: 4px;">${benchText}</div>
+      `;
+    }
+
+    function exportCompressedBitTxt() {
+      if (!currentHuffmanState) return;
+      const content = [
+        `HUFFMAN CODING ENCODED OUTPUT`,
+        `Dataset: ${currentDatasetLabel}`,
+        `Karakter: ${currentHuffmanState.text.length} | Unik: ${currentHuffmanState.uniqueCount}`,
+        `Original (8-bit): ${currentHuffmanState.text.length * 8} bit`,
+        `Compressed: ${currentHuffmanState.encodedStr.length} bit`,
+        `----------------------------------------`,
+        currentHuffmanState.encodedStr
+      ].join('\n');
+      triggerTextDownload('huffman_encoded_bits.txt', content);
+    }
+
+    function exportReportTxt() {
+      if (!currentHuffmanState) return;
+      const origBits = currentHuffmanState.text.length * 8;
+      const compBits = currentHuffmanState.encodedStr.length;
+      const saving = origBits > 0 ? (((origBits - compBits) / origBits) * 100).toFixed(2) : '0.00';
+
+      const tableLines = Object.keys(currentHuffmanState.codes)
+        .sort((a, b) => currentHuffmanState.freqMap[b] - currentHuffmanState.freqMap[a])
+        .map(ch => `  ${formatCharDisplay(ch).padEnd(14)} | Freq: ${String(currentHuffmanState.freqMap[ch]).padStart(6)} | Code: ${currentHuffmanState.codes[ch]}`)
+        .join('\n');
+
+      const benchLines = benchmarkHistory.length
+        ? benchmarkHistory.map(b => `  - ${b.label}: ${b.origBits} bit -> ${b.compBits} bit (Hemat ${b.savingPct}%, ${b.runtimeMs} ms)`).join('\n')
+        : '  (Belum ada riwayat multi-dataset tersimpan)';
+
+      const report = [
+        '====================================================================',
+        'LAPORAN ANALISIS HUFFMAN CODING & COMPRESSION ANALYZER',
+        '====================================================================',
+        `Dataset Aktif   : ${currentDatasetLabel}`,
+        `Total Karakter  : ${currentHuffmanState.text.length}`,
+        `Karakter Unik   : ${currentHuffmanState.uniqueCount}`,
+        `Ukuran Awal     : ${origBits} bit`,
+        `Ukuran Kompresi : ${compBits} bit`,
+        `Penghematan     : ${saving}%`,
+        `Entropi Shannon : ${currentHuffmanState.entropy.toFixed(4)} bit/simbol`,
+        `Rata-rata Kode  : ${currentHuffmanState.avgBitLen.toFixed(4)} bit/simbol`,
+        `Verifikasi      : ${currentHuffmanState.isLossless ? '100% Lossless Cocok' : 'Tidak Cocok'}`,
+        '',
+        'TABEL FREKUENSI & KODE PREFIX:',
+        tableLines,
+        '',
+        'RIWAYAT BENCHMARK MULTI-DATASET:',
+        benchLines,
+        '',
+        'INSIGHT & KESIMPULAN:',
+        `1) ${document.getElementById('insight-text-1').value}`,
+        `2) ${document.getElementById('insight-text-2').value}`,
+        `3) ${document.getElementById('insight-text-3').value}`,
+        '===================================================================='
+      ].join('\n');
+
+      triggerTextDownload('laporan_huffman_compression.txt', report);
+      showToast('Laporan analisis (.txt) diunduh.');
+    }
+
+    function triggerTextDownload(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function buildSampleCampusTree() {
+      const spec = [
+        { id: 'ROOT', label: 'Core-R1', parent: null },
+        { id: 'L1', label: 'Dist-TI', parent: 'ROOT' },
+        { id: 'R1', label: 'Dist-TRK', parent: 'ROOT' },
+        { id: 'L2', label: 'Sw-Lab1', parent: 'L1' },
+        { id: 'L3', label: 'Sw-Lab2', parent: 'L1' },
+        { id: 'R2', label: 'Sw-Srv', parent: 'R1' },
+        { id: 'R3', label: 'Sw-Net', parent: 'R1' },
+        { id: 'A', label: 'PC-01', parent: 'L2' },
+        { id: 'B', label: 'PC-02', parent: 'L2' },
+        { id: 'C', label: 'PC-03', parent: 'L3' },
+        { id: 'D', label: 'PC-04', parent: 'L3' },
+        { id: 'E', label: 'DB-01', parent: 'R2' },
+        { id: 'F', label: 'Web-01', parent: 'R2' },
+        { id: 'G', label: 'IoT-01', parent: 'R3' },
+        { id: 'H', label: 'IoT-02', parent: 'R3' }
+      ];
+      const map = {};
+      spec.forEach(s => {
+        map[s.id] = { id: s.id, label: s.label, parentId: s.parent, left: null, right: null, depth: 0, isLeaf: false, bitCode: '' };
+      });
+      spec.forEach(s => {
+        if (s.parent) {
+          const p = map[s.parent];
+          if (!p.left) p.left = map[s.id];
+          else p.right = map[s.id];
+        }
+      });
+      function walk(n, d, code) {
+        if (!n) return;
+        n.depth = d;
+        n.bitCode = code;
+        n.isLeaf = !n.left && !n.right;
+        walk(n.left, d + 1, code + '0');
+        walk(n.right, d + 1, code + '1');
+      }
+      walk(map['ROOT'], 0, '');
+      return { root: map['ROOT'], nodeMap: map, isHuffman: false };
+    }
+
+    function initLCATree() {
+      const source = document.getElementById('lca-tree-source').value;
+      if (source === 'huffman' && currentHuffmanState && currentHuffmanState.allNodes.length <= 120) {
+        const map = {};
+        currentHuffmanState.allNodes.forEach(n => {
+          map[n.id] = {
+            id: n.id,
+            label: n.char !== null ? `${formatCharShort(n.char)} (${n.freq})` : `(${n.freq})`,
+            rawChar: n.char,
+            parentId: n.parent ? n.parent.id : null,
+            left: null,
+            right: null,
+            depth: n.depth,
+            isLeaf: n.char !== null,
+            bitCode: n.codePrefix || ''
+          };
+        });
+        currentHuffmanState.allNodes.forEach(n => {
+          if (n.left && map[n.left.id]) map[n.id].left = map[n.left.id];
+          if (n.right && map[n.right.id]) map[n.id].right = map[n.right.id];
+        });
+        activeLCAGraph = { root: map[currentHuffmanState.root.id], nodeMap: map, isHuffman: true };
+      } else {
+        if (source === 'huffman' && currentHuffmanState && currentHuffmanState.allNodes.length > 120) {
+          document.getElementById('lca-tree-source').value = 'sample_binary';
+          showToast('Pohon Huffman terlalu besar (>120 node); beralih ke Pohon Hirarki 15 Node.');
+        }
+        activeLCAGraph = buildSampleCampusTree();
+      }
+
+      const nodesList = Object.values(activeLCAGraph.nodeMap);
+      const leaves = nodesList.filter(n => n.isLeaf);
+      const selectable = leaves.length >= 2 ? leaves : nodesList;
+
+      const selU = document.getElementById('lca-node-u');
+      const selV = document.getElementById('lca-node-v');
+      selU.innerHTML = nodesList.map(n => `<option value="${n.id}">${escapeXML(n.label)} [Level ${n.depth}]</option>`).join('');
+      selV.innerHTML = nodesList.map(n => `<option value="${n.id}">${escapeXML(n.label)} [Level ${n.depth}]</option>`).join('');
+
+      if (selectable.length >= 2) {
+        selU.value = selectable[0].id;
+        selV.value = selectable[selectable.length - 1].id;
+      }
+      resetTreeViewport('lca');
+      computeAndRenderLCA();
+    }
+
+    function selectLCANodeByClick(nodeId) {
+      if (lcaClickState === 'U') {
+        document.getElementById('lca-node-u').value = nodeId;
+        lcaClickState = 'V';
+      } else {
+        document.getElementById('lca-node-v').value = nodeId;
+        lcaClickState = 'U';
+      }
+      computeAndRenderLCA();
+    }
+
+    function findLCANaive(uId, vId, nodeMap) {
+      const ancestorsU = new Set();
+      let cur = nodeMap[uId];
+      while (cur) {
+        ancestorsU.add(cur.id);
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+      cur = nodeMap[vId];
+      while (cur) {
+        if (ancestorsU.has(cur.id)) return cur.id;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+      return null;
+    }
+
+    function buildBinaryLifting(nodeMap) {
+      const ids = Object.keys(nodeMap);
+      const MAX_LOG = 14;
+      const up = {};
+      ids.forEach(id => {
+        up[id] = new Array(MAX_LOG).fill(null);
+        up[id][0] = nodeMap[id].parentId;
+      });
+      for (let j = 1; j < MAX_LOG; j++) {
+        ids.forEach(id => {
+          const mid = up[id][j - 1];
+          up[id][j] = mid ? up[mid][j - 1] : null;
+        });
+      }
+      return function queryLCA(uId, vId) {
+        let u = uId, v = vId;
+        if (nodeMap[u].depth < nodeMap[v].depth) [u, v] = [v, u];
+        let diff = nodeMap[u].depth - nodeMap[v].depth;
+        for (let j = 0; j < MAX_LOG; j++) {
+          if ((diff >> j) & 1) u = up[u][j];
+        }
+        if (u === v) return u;
+        for (let j = MAX_LOG - 1; j >= 0; j--) {
+          if (up[u][j] !== up[v][j]) {
+            u = up[u][j];
+            v = up[v][j];
+          }
+        }
+        return up[u][0];
+      };
+    }
+
+    function computeAndRenderLCA() {
+      if (!activeLCAGraph) return;
+      const { root, nodeMap, isHuffman } = activeLCAGraph;
+      const uId = document.getElementById('lca-node-u').value;
+      const vId = document.getElementById('lca-node-v').value;
+      if (!nodeMap[uId] || !nodeMap[vId]) return;
+
+      const lcaId = findLCANaive(uId, vId, nodeMap);
+      const lcaNode = nodeMap[lcaId];
+      const uNode = nodeMap[uId];
+      const vNode = nodeMap[vId];
+
+      const pathU = new Set();
+      let cur = uNode;
+      while (cur) {
+        pathU.add(cur.id);
+        if (cur.id === lcaId) break;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+
+      const pathV = new Set();
+      cur = vNode;
+      while (cur) {
+        pathV.add(cur.id);
+        if (cur.id === lcaId) break;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+
+      const distU = uNode.depth - lcaNode.depth;
+      const distV = vNode.depth - lcaNode.depth;
+      const totalEdgeDistance = distU + distV;
+
+      document.getElementById('lca-result-card').innerHTML = `
+        <div class="toolbar-row">
+          <span style="font-weight: 800; color: #2e1065;">Simpul LCA: <span class="badge badge-amber mono">${escapeXML(lcaNode.label)}</span></span>
+          <span class="badge badge-violet">Kedalaman: Level ${lcaNode.depth}</span>
+        </div>
+        <div class="lca-mini-grid">
+          <div class="lca-mini-card">
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Node U &rarr; LCA</div>
+            <div class="mono" style="font-weight: 800; color: var(--primary);">${escapeXML(uNode.label)} (${distU} langkah)</div>
+          </div>
+          <div class="lca-mini-card">
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Node V &rarr; LCA</div>
+            <div class="mono" style="font-weight: 800; color: var(--emerald-hover);">${escapeXML(vNode.label)} (${distV} langkah)</div>
+          </div>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-body);">
+          <div>• <strong>Jarak Terpendek (Edge Distance U - V):</strong> <span class="mono" style="font-weight: 700;">${totalEdgeDistance} sisi</span></div>
+          ${isHuffman ? `<div>• <strong>Common Prefix Code:</strong> <code class="code-pill">${lcaNode.bitCode || 'ε (Root)'}</code></div>` : ''}
+        </div>
+      `;
+
+      const queryBinaryLifting = buildBinaryLifting(nodeMap);
+      const t0Naive = performance.now();
+      for (let i = 0; i < 5000; i++) findLCANaive(uId, vId, nodeMap);
+      const timeNaive = Math.max(0.015, performance.now() - t0Naive);
+
+      const t0BL = performance.now();
+      for (let i = 0; i < 5000; i++) queryBinaryLifting(uId, vId);
+      const timeBL = Math.max(0.01, performance.now() - t0BL);
+
+      document.getElementById('lca-benchmark-box').innerHTML = `
+        <div class="toolbar-row"><span>Naive Parent Pointer — O(h):</span><strong class="mono">${timeNaive.toFixed(3)} ms</strong></div>
+        <div class="toolbar-row"><span>Binary Lifting — O(log n):</span><strong class="mono" style="color: var(--emerald-hover);">${timeBL.toFixed(3)} ms</strong></div>
+      `;
+
+      renderLCASVG(root, uId, vId, lcaId, pathU, pathV);
+    }
+
+    function renderLCASVG(root, uId, vId, lcaId, pathU, pathV) {
+      const container = document.getElementById('lca-svg-container');
+      let leafIdx = 0;
+      const coords = new Map();
+
+      function countLeaves(n) {
+        if (!n) return 0;
+        if (!n.left && !n.right) return 1;
+        return countLeaves(n.left) + countLeaves(n.right);
+      }
+      function getDepth(n) {
+        if (!n) return 0;
+        return 1 + Math.max(getDepth(n.left), getDepth(n.right));
+      }
+
+      const totalLeaves = countLeaves(root);
+      const maxD = getDepth(root);
+      const stepX = totalLeaves > 20 ? 48 : 74;
+      const stepY = maxD > 7 ? 64 : 78;
+
+      function layout(node, lvl) {
+        if (!node) return;
+        layout(node.left, lvl + 1);
+        layout(node.right, lvl + 1);
+        let x;
+        if (!node.left && !node.right) {
+          x = leafIdx * stepX + 52;
+          leafIdx++;
+        } else if (node.left && node.right) {
+          x = (coords.get(node.left.id).x + coords.get(node.right.id).x) / 2;
+        } else if (node.left) {
+          x = coords.get(node.left.id).x + 30;
+        } else {
+          x = coords.get(node.right.id).x - 30;
+        }
+        coords.set(node.id, { x, y: lvl * stepY + 45, node });
+      }
+      layout(root, 0);
+
+      const width = Math.max(560, leafIdx * stepX + 55);
+      const height = Math.max(330, maxD * stepY + 40);
+
+      let edgesSvg = '';
+      let nodesSvg = '';
+
+      coords.forEach(({ x, y, node }) => {
+        [
+          { child: node.left, bit: '0', dx: -9 },
+          { child: node.right, bit: '1', dx: 9 }
+        ].forEach(({ child, bit, dx }) => {
+          if (!child || !coords.has(child.id)) return;
+          const ch = coords.get(child.id);
+          const onU = pathU.has(node.id) && pathU.has(child.id);
+          const onV = pathV.has(node.id) && pathV.has(child.id);
+          const stroke = onU ? '#4338ca' : (onV ? '#059669' : '#94a3b8');
+          const sw = (onU || onV) ? '3.5' : '2';
+          const mx = (x + ch.x) / 2 + dx;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="${stroke}" stroke-width="${sw}" />
+            <text x="${mx}" y="${my}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="${stroke}">${bit}</text>
+          `;
+        });
+      });
+
+      coords.forEach(({ x, y, node }) => {
+        let fill = '#f8fafc', stroke = '#64748b', textCol = '#0f172a', badge = '';
+        if (pathU.has(node.id)) { fill = '#e0e7ff'; stroke = '#4338ca'; }
+        if (pathV.has(node.id)) { fill = '#d1fae5'; stroke = '#059669'; }
+        if (node.id === uId) { fill = '#c7d2fe'; stroke = '#3730a3'; badge = 'U'; }
+        if (node.id === vId) { fill = '#a7f3d0'; stroke = '#047857'; badge = 'V'; }
+        if (node.id === lcaId) { fill = '#fde047'; stroke = '#ea580c'; badge = 'LCA'; }
+
+        nodesSvg += `
+          <g transform="translate(${x}, ${y})" class="svg-node-clickable" onclick="selectLCANodeByClick('${node.id}')">
+            <rect x="-25" y="-18" width="50" height="36" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.6" />
+            <text y="4" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${textCol}">${escapeXML(node.label)}</text>
+            ${badge ? `<rect x="-15" y="-31" width="30" height="14" rx="4" fill="${stroke}" /><text y="-21" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#ffffff">${badge}</text>` : ''}
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" style="width: 100%; height: auto; max-height: 410px;" xmlns="http://www.w3.org/2000/svg">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function downloadSelfHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('resize', () => {
+      const activeAnalysis = document.getElementById('panel-analysis');
+      if (activeAnalysis && activeAnalysis.classList.contains('active')) {
+        drawCompressionChart();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      benchmarkHistory = loadBenchmarkHistory();
+      loadInsightsFromStorage();
+      setupPanZoomStage('huff', 'huff-tree-stage');
+      setupPanZoomStage('lca', 'lca-tree-stage');
+      updateHuffmanAll('ABRACADABRA');
+      renderMultiDatasetTable();
+      updateDynamicInsightSummary();
+      initLCATree();
+    });
+  </script>
+</body>
+</html>

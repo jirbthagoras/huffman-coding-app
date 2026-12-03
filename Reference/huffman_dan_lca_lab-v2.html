@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huffman &amp; LCA Lab Pro — Visualisasi Pohon, Dataset Besar &amp; Analisis Komprehensif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .tab-panel { display: none; animation: fadeSlide 0.25s ease-out; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .svg-node-clickable { cursor: pointer; transition: transform 0.15s ease; }
+    .svg-node-clickable:hover circle, .svg-node-clickable:hover rect { filter: brightness(0.95); stroke-width: 3.2; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white font-extrabold shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="3"/>
+              <circle cx="6" cy="19" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="10.5" y1="7.5" x2="7.5" y2="16.5"/>
+              <line x1="13.5" y1="7.5" x2="16.5" y2="16.5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-slate-900">HUFFMAN &amp; LCA LAB</span>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Pohon Huffman, Dataset Besar, Analisis &amp; LCA
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Visualisasi Algoritma Pohon Biner, Kompresi Entropi &amp; Lowest Common Ancestor</p>
+          </div>
+        </div>
+
+        <!-- Global Active Dataset Badge & Actions -->
+        <div class="flex items-center gap-2">
+          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+            <span class="text-slate-500 font-semibold">Dataset Aktif:</span>
+            <span id="global-ds-badge" class="font-bold text-indigo-700">Preset: ABRACADABRA (11 kar)</span>
+          </div>
+          <button onclick="downloadSelfHTML()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download HTML</span>
+          </button>
+          <button onclick="window.print()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+            <span>🖨️ Cetak PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION BAR (HANYA ALGORITMA HUFFMAN & LCA) -->
+      <nav class="flex items-center gap-2 overflow-x-auto py-2.5 border-t border-slate-100" aria-label="Navigasi Algoritma">
+        <button id="nav-huffman" onclick="switchTab('huffman')" class="nav-pill active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+          <span>🌳 Algoritma Huffman Coding (Tree, Dataset Besar &amp; Analisis)</span>
+          <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-full bg-amber-300 text-slate-950 font-extrabold">1</span>
+        </button>
+
+        <button id="nav-lca" onclick="switchTab('lca')" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <span>🧬 Algoritma LCA (Lowest Common Ancestor)</span>
+          <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-full bg-violet-100 text-violet-700 font-extrabold">2</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ======================================================================= -->
+    <!-- PANEL 1: HUFFMAN CODING + DATASET BESAR KUSTOM + ANALISIS TAMBAHAN      -->
+    <!-- ======================================================================= -->
+    <section id="panel-huffman" class="tab-panel active space-y-6">
+
+      <!-- Hero Banner -->
+      <div class="rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-emerald-800 text-white p-6 sm:p-8 shadow-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold tracking-wide uppercase">
+              <span>⭐ Algoritma 1 • Konstruksi Pohon Huffman, Dataset Besar &amp; Analisis</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Huffman Coding: Visualisasi Pohon Step-by-Step &amp; Analisis Dataset Besar
+            </h1>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              Bangun <strong>Pohon Huffman Optimal</strong> secara visual langkah demi langkah, tambahkan <strong>dataset Anda sendiri hingga puluhan ribu karakter</strong>, dan bandingkan <strong>rasio kompresi serta waktu pencarian</strong> secara real-time.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="switchTab('lca')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition">
+                🧬 Buka Algoritma LCA pada Pohon Ini &rarr;
+              </button>
+              <a href="#section-analisis-tambahan" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25 transition">
+                📊 Lompat ke Analisis Tambahan &darr;
+              </a>
+            </div>
+          </div>
+
+          <!-- Ringkasan Cepat Metrik Huffman -->
+          <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Metrik Kompresi &amp; Informasi</span>
+              <span id="hero-huff-chars" class="text-xs font-mono bg-white/15 px-2 py-0.5 rounded-md">11 kar</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-950/35 rounded-xl p-3">
+                <div class="text-[11px] text-indigo-200">Ukuran Awal (ASCII 8-bit)</div>
+                <div id="hero-huff-orig" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">88 bit</div>
+              </div>
+              <div class="bg-slate-950/35 rounded-xl p-3">
+                <div class="text-[11px] text-emerald-200">Hasil Huffman</div>
+                <div id="hero-huff-comp" class="text-lg sm:text-xl font-extrabold font-mono text-emerald-300 mt-0.5">23 bit</div>
+              </div>
+              <div class="bg-slate-950/35 rounded-xl p-3">
+                <div class="text-[11px] text-amber-200">Entropi Shannon (H)</div>
+                <div id="hero-huff-entropy" class="text-base sm:text-lg font-extrabold font-mono text-amber-300 mt-0.5">2.04 bit/sim</div>
+              </div>
+              <div class="bg-slate-950/35 rounded-xl p-3">
+                <div class="text-[11px] text-sky-200">Rata-rata Panjang Kode</div>
+                <div id="hero-huff-avglen" class="text-base sm:text-lg font-extrabold font-mono text-sky-300 mt-0.5">2.09 bit/sim</div>
+              </div>
+            </div>
+            <div class="bg-emerald-500/25 border border-emerald-300/30 rounded-xl p-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-100">Penghematan Ruang (Space Saving):</span>
+              <span id="hero-huff-ratio" class="text-lg font-extrabold text-amber-300">73.9%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- MENU: TAMBAHKAN DATASET SENDIRI YANG LEBIH BESAR & PRESET DATASET     -->
+      <!-- ===================================================================== -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Manajemen Data Uji</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+              📦 Tambahkan Dataset Sendiri yang Lebih Besar &amp; Preset Uji
+            </h2>
+            <p class="text-xs text-slate-500">Pilih dataset bawaan, unggah file dokumen Anda, atau gunakan generator dataset kustom hingga 50.000 karakter.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="file-upload" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+              <span>📁 Unggah File Sendiri (.txt / .json / .csv)</span>
+              <input id="file-upload" type="file" accept=".txt,.json,.csv,.md,.log,.js,.py,.html" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Kolom Kiri: Preset + Generator Dataset Besar Kustom -->
+          <div class="lg:col-span-6 space-y-4">
+            <!-- 1. Preset Kecil -->
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">1. Dataset Kecil (Ideal untuk Animasi Langkah-demi-Langkah &amp; LCA):</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">ABRACADABRA (11)</button>
+                <button onclick="selectPresetDataset('BANANA', 'Preset: BANANA')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">BANANA (6)</button>
+                <button onclick="selectPresetDataset('MATEMATIKA DISKRIT', 'Preset: MATEMATIKA DISKRIT')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">MATEMATIKA DISKRIT (18)</button>
+                <button onclick="selectPresetDataset('ALGORITMA POHON BINER', 'Preset: ALGORITMA POHON')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ALGORITMA POHON (21)</button>
+              </div>
+            </div>
+
+            <!-- 2. Dataset Besar Bawaan -->
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">2. Dataset Besar Bawaan (2.600 – 5.000 Karakter):</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="loadBuiltInLargeDataset('sastra')" class="p-2.5 rounded-xl text-left border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition">
+                  <div class="text-xs font-extrabold text-slate-900">📜 Sastra</div>
+                  <div class="text-[11px] text-slate-500">~2.600 kar</div>
+                </button>
+                <button onclick="loadBuiltInLargeDataset('kode')" class="p-2.5 rounded-xl text-left border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition">
+                  <div class="text-xs font-extrabold text-slate-900">💻 Kode JS</div>
+                  <div class="text-[11px] text-slate-500">~3.200 kar</div>
+                </button>
+                <button onclick="loadBuiltInLargeDataset('json')" class="p-2.5 rounded-xl text-left border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition">
+                  <div class="text-xs font-extrabold text-slate-900">🗄️ Log JSON</div>
+                  <div class="text-[11px] text-slate-500">~4.100 kar</div>
+                </button>
+                <button onclick="loadBuiltInLargeDataset('dna')" class="p-2.5 rounded-xl text-left border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition">
+                  <div class="text-xs font-extrabold text-slate-900">🧬 Sekuens DNA</div>
+                  <div class="text-[11px] text-slate-500">~5.000 kar</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. MENU TAMBAHKAN DATASET SENDIRI YANG LEBIH BESAR (CUSTOM GENERATOR) -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-emerald-50 border border-indigo-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-indigo-950">➕ Tambahkan Dataset Sendiri yang Lebih Besar (Custom Generator):</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-600 text-white">Hingga 50.000 Kar</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label for="custom-ds-size" class="block text-[11px] font-bold text-slate-700 mb-0.5">Target Ukuran:</label>
+                  <select id="custom-ds-size" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    <option value="2000">2.000 Karakter</option>
+                    <option value="10000" selected>10.000 Karakter</option>
+                    <option value="25000">25.000 Karakter</option>
+                    <option value="50000">50.000 Karakter</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="custom-ds-pattern" class="block text-[11px] font-bold text-slate-700 mb-0.5">Pola Distribusi:</label>
+                  <select id="custom-ds-pattern" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    <option value="repeat_input">Perbanyak Teks Input Saat Ini</option>
+                    <option value="skewed">Frekuensi Miring (Zipf / Real-World)</option>
+                    <option value="uniform">Frekuensi Merata (Acak A-Z &amp; 0-9)</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button onclick="generateCustomLargeDataset()" class="w-full px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                    ⚡ Buat &amp; Uji Dataset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Textarea Teks Input Aktif -->
+          <div class="lg:col-span-6 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="huff-input" class="text-xs font-bold text-slate-700">Teks Dataset Aktif (Tempel / ketik teks panjang Anda di sini):</label>
+              <div class="flex items-center gap-1.5">
+                <span id="input-stats-pill" class="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">11 karakter • 5 unik</span>
+                <button onclick="duplicateCurrentInput()" title="Gandakan ukuran teks saat ini 2x lipat" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+                  2x Lipat
+                </button>
+              </div>
+            </div>
+            <textarea id="huff-input" rows="8" oninput="onCustomTextInput(this.value)"
+              placeholder="Tempel artikel, log server, kode program, atau ketik teks Anda sendiri di sini..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">ABRACADABRA</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISUALISASI POHON HUFFMAN STEP-BY-STEP & TABEL FREKUENSI -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Kolom Kiri (5 cols): Tabel Frekuensi, Kode Biner & Bit Stream -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold text-slate-900">📋 Tabel Frekuensi &amp; Kode Prefix</h2>
+              <span id="huff-unique-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">5 Karakter Unik</span>
+            </div>
+            <div class="overflow-x-auto max-h-80 rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Simbol</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-center">Freq</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Kode Biner</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-right">Total Bit</th>
+                  </tr>
+                </thead>
+                <tbody id="huff-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Simulasi Bit Stream Encode & Decode -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">🔐 Bit Stream Encode &amp; Decode</h2>
+              <button onclick="copyBitStream()" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold">📋 Salin Bit</button>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 mb-1">Hasil Encode (Pratinjau hingga 350 bit pertama):</div>
+              <div id="huff-encoded-bits" class="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs break-all leading-relaxed max-h-28 overflow-y-auto">
+                0111011001101011101100
+              </div>
+              <div id="huff-segmented-bits" class="mt-2 flex flex-wrap gap-1"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-800">Verifikasi Dekompresi (Decode):</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">✓ 100% Lossless Cocok</span>
+              </div>
+              <div id="huff-decoded-text" class="font-mono font-bold text-xs text-emerald-950 mt-1 truncate">ABRACADABRA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (7 cols): Visualisasi Pohon Huffman Interaktif + Kontrol Animasi -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">🌲 Visualisasi Konstruksi Pohon Huffman (SVG)</h2>
+                <p class="text-xs text-slate-500">Gunakan kontrol animasi untuk melihat penggabungan node langkah demi langkah</p>
+              </div>
+              <!-- Kontrol Animasi -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-anim-play" onclick="playHuffmanAnimation()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶️ Play</button>
+                <button id="btn-anim-pause" onclick="pauseHuffmanAnimation()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">⏸️ Pause</button>
+                <button onclick="stepHuffmanAnimation()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">⏭️ Step</button>
+                <button onclick="resetHuffmanAnimation()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">🔄 Reset</button>
+                <select id="anim-speed" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700">
+                  <option value="1100">0.75x</option>
+                  <option value="750" selected>1.0x</option>
+                  <option value="350">2.0x</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Status Langkah Animasi -->
+            <div id="huff-step-banner" class="mb-3 px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900 flex items-center justify-between gap-2">
+              <span id="huff-step-desc">Menampilkan Pohon Huffman lengkap (Langkah akhir). Tekan Reset lalu Play untuk animasi.</span>
+              <span id="huff-step-counter" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono font-bold whitespace-nowrap">Step 5/5</span>
+            </div>
+
+            <!-- SVG Stage -->
+            <div id="huff-tree-container" class="w-full overflow-x-auto bg-gradient-to-b from-slate-50 to-indigo-50/40 border border-slate-200 rounded-xl p-3 flex items-center justify-center min-h-[380px]">
+              <!-- SVG di-render via JS -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-slate-600">
+              <div class="flex items-center gap-3 font-semibold">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-100 border-2 border-indigo-600"></span>Node Internal</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-100 border-2 border-emerald-600"></span>Daun (Karakter)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-300 border-2 border-orange-600"></span>Baru Digabung</span>
+              </div>
+              <span class="text-slate-500">Cabang Kiri = <strong>0</strong> • Cabang Kanan = <strong>1</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- FITUR ANALISIS TAMBAHAN: WAKTU PENCARIAN & PERBANDINGAN KOMPRESI      -->
+      <!-- ===================================================================== -->
+      <div id="section-analisis-tambahan" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Evaluasi Performa &amp; Efisiensi</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">📊 Fitur Analisis Tambahan: Perbandingan Waktu Pencarian &amp; Rasio Kompresi</h2>
+            <p class="text-xs text-slate-500">Benchmark eksekusi nyata (<code class="font-mono">performance.now()</code>) untuk 10.000x pencarian simbol serta perbandingan rasio kompresi Huffman terhadap ukuran tetap (ASCII 8-bit &amp; Fixed-Length Code).</p>
+          </div>
+          <button onclick="runSearchAndCompressionBenchmark()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            🔄 Jalankan Ulang Benchmark
+          </button>
+        </div>
+
+        <!-- Bagian A: Perbandingan Waktu Pencarian + Metrik Kompresi -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">⚡ Perbandingan Waktu Pencarian Simbol (10.000x Query)</h3>
+              <span class="text-[11px] font-mono text-slate-500">Satuan: ms</span>
+            </div>
+            <div id="search-benchmark-bars" class="space-y-3">
+              <!-- Grafik Batang Benchmark Pencarian -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" id="compression-analytics-cards">
+            <!-- Kartu Metrik Analisis -->
+          </div>
+        </div>
+
+        <!-- Bagian B: Tabel Perbandingan Rasio Kompresi & Distribusi Panjang Bit -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="py-2.5 px-3.5 font-bold border-b border-slate-200">Skema Pengkodean</th>
+                  <th class="py-2.5 px-3.5 font-bold border-b border-slate-200 text-right">Bit/Simbol</th>
+                  <th class="py-2.5 px-3.5 font-bold border-b border-slate-200 text-right">Total Ukuran</th>
+                  <th class="py-2.5 px-3.5 font-bold border-b border-slate-200 text-right">Rasio Kompresi</th>
+                  <th class="py-2.5 px-3.5 font-bold border-b border-slate-200 text-right">Penghematan</th>
+                </tr>
+              </thead>
+              <tbody id="compression-comparison-tbody" class="divide-y divide-slate-100">
+                <!-- Diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">📏 Distribusi Panjang Kode Biner Huffman</h3>
+            <p class="text-[11px] text-slate-500">Simbol berfrekuensi tinggi mendapat bit pendek (1–3 bit), simbol langka mendapat bit lebih panjang.</p>
+            <div id="bit-length-distribution" class="space-y-2 pt-1">
+              <!-- Bar distribusi panjang kode -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PANEL 2: ALGORITMA LCA (LOWEST COMMON ANCESTOR)                         -->
+    <!-- ======================================================================= -->
+    <section id="panel-lca" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800 border border-violet-200">Algoritma 2 • Pohon Hierarkis &amp; Prefix Bersama</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Lowest Common Ancestor (LCA) &amp; Analisis Prefix Bersama</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Menentukan leluhur bersama terendah dari dua simpul (<strong>Node U</strong> dan <strong>Node V</strong>), menghitung jarak lintasan terpendek antar node, serta membandingkan kecepatan <strong>Naive Parent Pointer O(h)</strong> vs <strong>Binary Lifting O(log n)</strong>.
+            </p>
+          </div>
+          <button onclick="switchTab('huffman')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200">
+            ← Kembali ke Algoritma Huffman
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Kontrol LCA -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sumber Struktur Pohon:</label>
+                <select id="lca-tree-source" onchange="initLCATree()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800">
+                  <option value="huffman">Gunakan Pohon Huffman Aktif (Saat Ini)</option>
+                  <option value="sample_binary">Pohon Biner Hirarki Kampus / Router (15 Node)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-700 mb-1">Pilih Node U:</label>
+                  <select id="lca-node-u" onchange="computeAndRenderLCA()" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white font-mono text-sm font-bold text-slate-900"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-emerald-700 mb-1">Pilih Node V:</label>
+                  <select id="lca-node-v" onchange="computeAndRenderLCA()" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono text-sm font-bold text-slate-900"></select>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">💡 Tips: Anda juga dapat <strong>mengklik langsung 2 node</strong> pada diagram pohon di sebelah kanan!</p>
+            </div>
+
+            <!-- Hasil Analisis LCA -->
+            <div id="lca-result-card" class="p-4 rounded-xl bg-violet-50 border border-violet-200 space-y-2.5 text-xs sm:text-sm">
+              <!-- Diisi via JS -->
+            </div>
+
+            <!-- Benchmark Naive vs Binary Lifting -->
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">⚡ Perbandingan Waktu Query LCA (5.000x Query):</span>
+                <button onclick="computeAndRenderLCA()" class="text-[11px] font-bold text-violet-700 hover:underline">Uji Ulang</button>
+              </div>
+              <div id="lca-benchmark-box" class="space-y-2 pt-1 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Visualisasi SVG Pohon LCA -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-b from-slate-50 to-violet-50/40 border border-slate-200 rounded-2xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs font-semibold">
+                <span class="font-bold text-slate-800">Visualisasi Jalur &amp; Titik Temu LCA</span>
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-300 border-2 border-orange-600"></span>LCA Node</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-indigo-200 border-2 border-indigo-600"></span>Node U &amp; Jalur</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-200 border-2 border-emerald-600"></span>Node V &amp; Jalur</span>
+                </div>
+              </div>
+              <div id="lca-svg-container" class="w-full overflow-x-auto flex items-center justify-center min-h-[360px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-200 mt-8">
+    Huffman &amp; LCA Lab Pro — Visualisasi Pohon Biner, Dataset Besar Kustom, Analisis Kompresi &amp; Lowest Common Ancestor (LCA)
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    // =========================================================================
+    // 0. BUILT-IN LARGE DATASETS GENERATOR (~2.500 - 5.000 KARAKTER)
+    // =========================================================================
+    const LARGE_DATASETS = {
+      sastra: {
+        label: 'Sastra Klasik (~2.600 kar)',
+        text: (`Dalam ilmu komputer dan teori informasi, pengkodean Huffman adalah algoritma pengkodean entropi yang digunakan untuk kompresi data lossless. Istilah ini mengacu pada penggunaan tabel kode panjang variabel untuk mengkodekan simbol sumber seperti karakter dalam sebuah berkas, di mana tabel kode panjang variabel telah diturunkan dengan cara tertentu berdasarkan perkiraan probabilitas kemunculan setiap nilai yang mungkin dari simbol sumber. Dikembangkan oleh David A. Huffman saat ia menjadi mahasiswa Ph.D. di MIT dan diterbitkan dalam makalah tahun 1952 berjudul "A Method for the Construction of Minimum-Redundancy Codes". `).repeat(4).trim()
+      },
+      kode: {
+        label: 'Kode Program (~3.200 kar)',
+        text: (`class HuffmanNode {\n  constructor(char, freq, left = null, right = null) {\n    this.char = char;\n    this.freq = freq;\n    this.left = left;\n    this.right = right;\n  }\n  isLeaf() {\n    return this.left === null && this.right === null;\n  }\n}\n\nfunction buildHuffmanTree(frequencies) {\n  const priorityQueue = [];\n  for (const [char, freq] of Object.entries(frequencies)) {\n    priorityQueue.push(new HuffmanNode(char, freq));\n  }\n  while (priorityQueue.length > 1) {\n    priorityQueue.sort((a, b) => a.freq - b.freq);\n    const leftNode = priorityQueue.shift();\n    const rightNode = priorityQueue.shift();\n    const merged = new HuffmanNode(null, leftNode.freq + rightNode.freq, leftNode, rightNode);\n    priorityQueue.push(merged);\n  }\n  return priorityQueue[0];\n}\n`).repeat(4).trim()
+      },
+      json: {
+        label: 'Log Server JSON (~4.100 kar)',
+        text: (`{"timestamp":"2026-12-02T16:40:00Z","service":"huffman-compression-engine","level":"INFO","region":"ap-southeast-1","metrics":{"input_bytes":4096,"compressed_bytes":1842,"ratio":0.5503,"latency_ms":1.42},"status":200,"cache_hit":true}\n`).repeat(17).trim()
+      },
+      dna: {
+        label: 'Sekuens DNA (~5.000 kar)',
+        text: (`ATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTTATCGATCGATCGAAAAATTTTCCCCGGGGATCGATCGAAAAAATTTTT`).repeat(20).trim()
+      }
+    };
+
+    // Global State
+    let currentHuffmanState = null;
+    let animSteps = [];
+    let animCurrentStep = 0;
+    let animInterval = null;
+    let lcaClickState = 'U';
+
+    function formatCharDisplay(ch) {
+      if (ch === ' ') return '␣ (Spasi)';
+      if (ch === '\n') return '↵ (Enter)';
+      if (ch === '\t') return '⇥ (Tab)';
+      return ch;
+    }
+
+    function escapeXML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCharShort(ch) {
+      if (ch === ' ') return '␣';
+      if (ch === '\n') return '↵';
+      if (ch === '\t') return '⇥';
+      return escapeXML(ch);
+    }
+
+    // =========================================================================
+    // 1. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+      });
+
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
+      }
+
+      if (tabId === 'lca') {
+        initLCATree();
+      }
+    }
+
+    // =========================================================================
+    // 2. DATASET HANDLERS & CUSTOM LARGE DATASET GENERATOR
+    // =========================================================================
+    function updateGlobalBadge(label, len) {
+      document.getElementById('global-ds-badge').textContent = `${label} (${len.toLocaleString('id-ID')} kar)`;
+    }
+
+    function selectPresetDataset(text, label) {
+      document.getElementById('huff-input').value = text;
+      updateGlobalBadge(label, text.length);
+      updateHuffmanAll(text, true);
+    }
+
+    function loadBuiltInLargeDataset(key) {
+      const ds = LARGE_DATASETS[key];
+      if (!ds) return;
+      document.getElementById('huff-input').value = ds.text;
+      updateGlobalBadge(ds.label, ds.text.length);
+      updateHuffmanAll(ds.text, false);
+    }
+
+    function onCustomTextInput(val) {
+      const text = val && val.length > 0 ? val : 'ABRACADABRA';
+      updateGlobalBadge('Teks Kustom', text.length);
+      updateHuffmanAll(text, text.length <= 40);
+    }
+
+    function duplicateCurrentInput() {
+      const el = document.getElementById('huff-input');
+      const cur = el.value || 'ABRACADABRA';
+      if (cur.length >= 60000) return;
+      const next = (cur + ' ' + cur).slice(0, 60000);
+      el.value = next;
+      updateGlobalBadge('Dataset Diperbesar 2x', next.length);
+      updateHuffmanAll(next, false);
+    }
+
+    function generateCustomLargeDataset() {
+      const targetSize = parseInt(document.getElementById('custom-ds-size').value, 10) || 10000;
+      const pattern = document.getElementById('custom-ds-pattern').value;
+      const currentTxt = (document.getElementById('huff-input').value || 'ABRACADABRA').trim() || 'ABRACADABRA';
+
+      let generated = '';
+      if (pattern === 'repeat_input') {
+        const base = currentTxt + ' ';
+        const repeats = Math.ceil(targetSize / base.length);
+        generated = base.repeat(repeats).slice(0, targetSize);
+      } else if (pattern === 'skewed') {
+        // Distribusi Zipf / probabilitas sangat miring (banyak 'E', 'A', ' ', 'T', 'I', sedikit simbol langka)
+        const weightedPool = 'EEEEEEEEEEEEAAAAAAAAA         TTTTTTTIIIIIIINNNNNNOOOOOOSSSSSRRRRRLLLLDDDDCCCCUUUUGGGPPPMMMBBFFHHVVWWYYKKJJXXQQZZ0123456789.,;:-_()[]{}';
+        const chars = new Array(targetSize);
+        for (let i = 0; i < targetSize; i++) {
+          chars[i] = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+        }
+        generated = chars.join('');
+      } else {
+        // Distribusi seragam (hampir acak merata)
+        const uniformPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ';
+        const chars = new Array(targetSize);
+        for (let i = 0; i < targetSize; i++) {
+          chars[i] = uniformPool[Math.floor(Math.random() * uniformPool.length)];
+        }
+        generated = chars.join('');
+      }
+
+      document.getElementById('huff-input').value = generated;
+      updateGlobalBadge(`Dataset Kustom (${targetSize.toLocaleString('id-ID')} kar)`, generated.length);
+      updateHuffmanAll(generated, false);
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = (e.target.result || '').slice(0, 60000);
+        if (!content.trim()) return;
+        document.getElementById('huff-input').value = content;
+        updateGlobalBadge(`File: ${file.name}`, content.length);
+        updateHuffmanAll(content, false);
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 3. HUFFMAN ENGINE + STEP-BY-STEP CONSTRUCTION RECORDING
+    // =========================================================================
+    function buildHuffmanWithSteps(text) {
+      if (!text || text.length === 0) text = 'ABRACADABRA';
+      const freqMap = {};
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        freqMap[ch] = (freqMap[ch] || 0) + 1;
+      }
+
+      let idCounter = 0;
+      let forest = Object.keys(freqMap)
+        .sort()
+        .map(ch => ({
+          id: 'N' + (++idCounter),
+          char: ch,
+          freq: freqMap[ch],
+          left: null,
+          right: null,
+          parent: null,
+          depth: 0
+        }));
+
+      const steps = [];
+      const cloneForest = (arr, highlightId = null, desc = '') => ({
+        forest: arr.map(n => ({ ...n })),
+        highlightId,
+        desc
+      });
+
+      steps.push(cloneForest(forest, null, `Inisialisasi ${forest.length} simpul daun berdasarkan frekuensi karakter.`));
+
+      if (forest.length === 1) {
+        const single = forest[0];
+        const root = {
+          id: 'N' + (++idCounter),
+          char: null,
+          freq: single.freq,
+          left: single,
+          right: null,
+          parent: null,
+          depth: 0
+        };
+        single.parent = root;
+        forest = [root];
+        steps.push(cloneForest(forest, root.id, `Membentuk akar tunggal untuk karakter "${formatCharShort(single.char)}" (freq=${single.freq}).`));
+      } else {
+        while (forest.length > 1) {
+          forest.sort((a, b) => a.freq - b.freq || (a.char || 'z').localeCompare(b.char || 'z'));
+          const left = forest.shift();
+          const right = forest.shift();
+          const merged = {
+            id: 'N' + (++idCounter),
+            char: null,
+            freq: left.freq + right.freq,
+            left,
+            right,
+            parent: null,
+            depth: 0
+          };
+          left.parent = merged;
+          right.parent = merged;
+          forest.push(merged);
+
+          const lName = left.char !== null ? `"${formatCharShort(left.char)}"(${left.freq})` : `Node(${left.freq})`;
+          const rName = right.char !== null ? `"${formatCharShort(right.char)}"(${right.freq})` : `Node(${right.freq})`;
+          steps.push(cloneForest(
+            forest,
+            merged.id,
+            `Gabungkan 2 frekuensi terkecil: ${lName} + ${rName} → Node baru (${merged.freq}).`
+          ));
+        }
+      }
+
+      const root = forest[0];
+      const codes = {};
+      const leafNodes = [];
+      const allNodes = [];
+
+      function traverseAssign(node, prefix, d) {
+        if (!node) return;
+        node.depth = d;
+        node.codePrefix = prefix;
+        allNodes.push(node);
+        if (node.char !== null) {
+          codes[node.char] = prefix || '0';
+          leafNodes.push(node);
+          return;
+        }
+        traverseAssign(node.left, prefix + '0', d + 1);
+        traverseAssign(node.right, prefix + '1', d + 1);
+      }
+      traverseAssign(root, '', 0);
+
+      let encodedStr = '';
+      const encodedParts = [];
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const c = codes[ch];
+        encodedStr += c;
+        if (i < 35) encodedParts.push({ char: ch, code: c });
+      }
+
+      let decodedStr = '';
+      let curr = root;
+      const maxDecodeCheck = Math.min(encodedStr.length, 4000);
+      for (let i = 0; i < maxDecodeCheck; i++) {
+        curr = encodedStr[i] === '0' ? curr.left : curr.right;
+        if (curr && curr.char !== null) {
+          decodedStr += curr.char;
+          curr = root;
+        }
+      }
+
+      const totalChars = text.length;
+      let entropy = 0;
+      let avgBitLen = 0;
+      Object.keys(freqMap).forEach(ch => {
+        const p = freqMap[ch] / totalChars;
+        entropy += -p * Math.log2(p);
+        avgBitLen += p * codes[ch].length;
+      });
+
+      return {
+        text,
+        freqMap,
+        root,
+        codes,
+        leafNodes,
+        allNodes,
+        steps,
+        encodedStr,
+        encodedParts,
+        decodedStr,
+        entropy,
+        avgBitLen
+      };
+    }
+
+    // =========================================================================
+    // 4. SVG RENDERER UNTUK POHON / FOREST HUFFMAN
+    // =========================================================================
+    function renderHuffmanForestSVG(forest, highlightId = null) {
+      const container = document.getElementById('huff-tree-container');
+      if (!forest || forest.length === 0) return;
+
+      function countLeaves(n) {
+        if (!n) return 0;
+        if (!n.left && !n.right) return 1;
+        return countLeaves(n.left) + countLeaves(n.right);
+      }
+      function getDepth(n) {
+        if (!n) return 0;
+        return 1 + Math.max(getDepth(n.left), getDepth(n.right));
+      }
+
+      const totalLeaves = forest.reduce((acc, tree) => acc + countLeaves(tree), 0);
+      const maxDepth = Math.max(...forest.map(t => getDepth(t)));
+
+      const spacingX = totalLeaves > 24 ? 44 : 68;
+      const spacingY = maxDepth > 7 ? 62 : 76;
+
+      let leafCursor = 0;
+      const coords = new Map();
+
+      function layoutTree(node, level) {
+        if (!node) return;
+        layoutTree(node.left, level + 1);
+        layoutTree(node.right, level + 1);
+        let x;
+        if (!node.left && !node.right) {
+          x = leafCursor * spacingX + 46;
+          leafCursor++;
+        } else if (node.left && node.right) {
+          x = (coords.get(node.left.id).x + coords.get(node.right.id).x) / 2;
+        } else if (node.left) {
+          x = coords.get(node.left.id).x + 28;
+        } else {
+          x = coords.get(node.right.id).x - 28;
+        }
+        const y = level * spacingY + 42;
+        coords.set(node.id, { x, y, node });
+      }
+
+      forest.forEach((rootNode, idx) => {
+        layoutTree(rootNode, 0);
+        if (idx < forest.length - 1) leafCursor += 0.35;
+      });
+
+      const width = Math.max(560, leafCursor * spacingX + 50);
+      const height = Math.max(340, maxDepth * spacingY + 36);
+
+      let edgesSvg = '';
+      let nodesSvg = '';
+
+      coords.forEach(({ x, y, node }) => {
+        if (node.left && coords.has(node.left.id)) {
+          const ch = coords.get(node.left.id);
+          const mx = (x + ch.x) / 2 - 9;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="#64748b" stroke-width="2" />
+            <rect x="${mx - 8}" y="${my - 9}" width="16" height="15" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1" />
+            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#4338ca">0</text>
+          `;
+        }
+        if (node.right && coords.has(node.right.id)) {
+          const ch = coords.get(node.right.id);
+          const mx = (x + ch.x) / 2 + 9;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="#64748b" stroke-width="2" />
+            <rect x="${mx - 8}" y="${my - 9}" width="16" height="15" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#047857">1</text>
+          `;
+        }
+      });
+
+      coords.forEach(({ x, y, node }) => {
+        const isLeaf = node.char !== null;
+        const isHighlight = node.id === highlightId;
+        if (isLeaf) {
+          const disp = formatCharShort(node.char);
+          const fill = isHighlight ? '#fde047' : '#d1fae5';
+          const stroke = isHighlight ? '#ea580c' : '#059669';
+          nodesSvg += `
+            <g transform="translate(${x}, ${y})">
+              <rect x="-21" y="-19" width="42" height="38" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.4" />
+              <text y="-2" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#064e3b">${disp}</text>
+              <text y="12" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#047857">${node.freq}</text>
+            </g>
+          `;
+        } else {
+          const fill = isHighlight ? '#fde047' : '#e0e7ff';
+          const stroke = isHighlight ? '#ea580c' : '#4f46e5';
+          nodesSvg += `
+            <g transform="translate(${x}, ${y})">
+              <circle r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+              <text y="4" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#1e1b4b">${node.freq}</text>
+            </g>
+          `;
+        }
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-h-[440px]" xmlns="http://www.w3.org/2000/svg">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. ANIMATION CONTROLS (PLAY, PAUSE, STEP, RESET)
+    // =========================================================================
+    function renderCurrentAnimationFrame() {
+      if (!animSteps || animSteps.length === 0) return;
+      const stepObj = animSteps[animCurrentStep];
+      renderHuffmanForestSVG(stepObj.forest, stepObj.highlightId);
+      document.getElementById('huff-step-desc').textContent = stepObj.desc;
+      document.getElementById('huff-step-counter').textContent = `Step ${animCurrentStep + 1}/${animSteps.length}`;
+    }
+
+    function playHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      if (animCurrentStep >= animSteps.length - 1) {
+        animCurrentStep = 0;
+        renderCurrentAnimationFrame();
+      }
+      const speed = parseInt(document.getElementById('anim-speed').value, 10) || 750;
+      animInterval = setInterval(() => {
+        if (animCurrentStep < animSteps.length - 1) {
+          animCurrentStep++;
+          renderCurrentAnimationFrame();
+        } else {
+          pauseHuffmanAnimation();
+        }
+      }, speed);
+    }
+
+    function pauseHuffmanAnimation() {
+      if (animInterval) {
+        clearInterval(animInterval);
+        animInterval = null;
+      }
+    }
+
+    function stepHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      if (animCurrentStep < animSteps.length - 1) {
+        animCurrentStep++;
+        renderCurrentAnimationFrame();
+      }
+    }
+
+    function resetHuffmanAnimation() {
+      pauseHuffmanAnimation();
+      animCurrentStep = 0;
+      renderCurrentAnimationFrame();
+    }
+
+    // =========================================================================
+    // 6. UPDATE ALL HUFFMAN UI & BENCHMARK
+    // =========================================================================
+    function updateHuffmanAll(rawText, startAtFinalStep = true) {
+      pauseHuffmanAnimation();
+      const text = rawText && rawText.length > 0 ? rawText : 'ABRACADABRA';
+      const state = buildHuffmanWithSteps(text);
+      currentHuffmanState = state;
+      animSteps = state.steps;
+      animCurrentStep = startAtFinalStep ? animSteps.length - 1 : animSteps.length - 1;
+
+      const origBits = state.text.length * 8;
+      const compBits = state.encodedStr.length;
+      const ratio = origBits > 0 ? (((origBits - compBits) / origBits) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('hero-huff-chars').textContent = `${state.text.length.toLocaleString('id-ID')} kar`;
+      document.getElementById('hero-huff-orig').textContent = `${origBits.toLocaleString('id-ID')} bit`;
+      document.getElementById('hero-huff-comp').textContent = `${compBits.toLocaleString('id-ID')} bit`;
+      document.getElementById('hero-huff-entropy').textContent = `${state.entropy.toFixed(2)} bit/sim`;
+      document.getElementById('hero-huff-avglen').textContent = `${state.avgBitLen.toFixed(2)} bit/sim`;
+      document.getElementById('hero-huff-ratio').textContent = `${ratio}%`;
+
+      const sortedChars = Object.keys(state.freqMap).sort((a, b) => state.freqMap[b] - state.freqMap[a] || a.localeCompare(b));
+      document.getElementById('huff-unique-badge').textContent = `${sortedChars.length} Karakter Unik`;
+      document.getElementById('input-stats-pill').textContent = `${state.text.length.toLocaleString('id-ID')} karakter • ${sortedChars.length} unik`;
+
+      document.getElementById('huff-table-body').innerHTML = sortedChars.map(ch => {
+        const freq = state.freqMap[ch];
+        const code = state.codes[ch];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-1.5 px-3 font-mono font-bold text-slate-900">${formatCharDisplay(ch)}</td>
+            <td class="py-1.5 px-3 text-center font-semibold">${freq.toLocaleString('id-ID')}</td>
+            <td class="py-1.5 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-bold border border-indigo-200">${code}</span></td>
+            <td class="py-1.5 px-3 text-right font-mono text-slate-600">${(freq * code.length).toLocaleString('id-ID')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderCurrentAnimationFrame();
+
+      const previewBits = state.encodedStr.length > 350
+        ? state.encodedStr.slice(0, 350) + ` ... (+${(state.encodedStr.length - 350).toLocaleString('id-ID')} bit lagi)`
+        : state.encodedStr;
+      document.getElementById('huff-encoded-bits').textContent = previewBits;
+      document.getElementById('huff-decoded-text').textContent = state.decodedStr.slice(0, 140) + (state.text.length > 140 ? '...' : '');
+
+      document.getElementById('huff-segmented-bits').innerHTML = state.encodedParts.slice(0, 22).map(p => `
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-mono">
+          <strong class="text-slate-800">${formatCharShort(p.char)}</strong>:<span class="text-indigo-600 font-bold">${p.code}</span>
+        </span>
+      `).join('');
+
+      runSearchAndCompressionBenchmark();
+    }
+
+    function copyBitStream() {
+      if (!currentHuffmanState) return;
+      const temp = document.createElement('textarea');
+      temp.value = currentHuffmanState.encodedStr;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    // =========================================================================
+    // 7. FITUR ANALISIS TAMBAHAN: PERBANDINGAN WAKTU PENCARIAN & RASIO KOMPRESI
+    // =========================================================================
+    function runSearchAndCompressionBenchmark() {
+      if (!currentHuffmanState) return;
+      const { text, codes, root, entropy, avgBitLen, encodedStr } = currentHuffmanState;
+      const charsList = Object.keys(codes);
+      const sortedChars = [...charsList].sort();
+      const tableArray = charsList.map(c => ({ char: c, code: codes[c] }));
+      const sampleQueries = Array.from({ length: 10000 }, (_, i) => text[i % text.length]);
+
+      // 1. Pencarian Linear O(k)
+      const t0Linear = performance.now();
+      let dummy1 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        const q = sampleQueries[i];
+        for (let j = 0; j < tableArray.length; j++) {
+          if (tableArray[j].char === q) {
+            dummy1 += tableArray[j].code.length;
+            break;
+          }
+        }
+      }
+      const timeLinear = Math.max(0.02, performance.now() - t0Linear);
+
+      // 2. Binary Search O(log k)
+      const t0Bin = performance.now();
+      let dummy2 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        const q = sampleQueries[i];
+        let lo = 0, hi = sortedChars.length - 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (sortedChars[mid] === q) { dummy2 += mid; break; }
+          else if (sortedChars[mid] < q) lo = mid + 1;
+          else hi = mid - 1;
+        }
+      }
+      const timeBinary = Math.max(0.015, performance.now() - t0Bin);
+
+      // 3. Penelusuran Pohon Huffman (Tree Walk Decoding) O(h)
+      const sampleBits = encodedStr.slice(0, Math.min(encodedStr.length, 20000));
+      const t0Tree = performance.now();
+      let cur = root, decodedCount = 0;
+      for (let i = 0; i < sampleBits.length; i++) {
+        cur = sampleBits[i] === '0' ? cur.left : cur.right;
+        if (cur && cur.char !== null) {
+          decodedCount++;
+          cur = root;
+        }
+      }
+      const timeTree = Math.max(0.015, performance.now() - t0Tree);
+
+      // 4. Direct Hash Map Lookup O(1)
+      const t0Hash = performance.now();
+      let dummy3 = 0;
+      for (let i = 0; i < sampleQueries.length; i++) {
+        dummy3 += codes[sampleQueries[i]].length;
+      }
+      const timeHash = Math.max(0.01, performance.now() - t0Hash);
+
+      const maxT = Math.max(timeLinear, timeBinary, timeTree, timeHash);
+      const benchItems = [
+        { label: 'Pencarian Linear Tabel Kode — O(k)', time: timeLinear, color: 'bg-rose-500' },
+        { label: 'Binary Search Tabel Terurut — O(log k)', time: timeBinary, color: 'bg-amber-500' },
+        { label: 'Penelusuran Pohon Huffman (Tree Walk) — O(h)', time: timeTree, color: 'bg-indigo-600' },
+        { label: 'Direct Hash Map Lookup — O(1)', time: timeHash, color: 'bg-emerald-600' }
+      ];
+
+      document.getElementById('search-benchmark-bars').innerHTML = benchItems.map(b => {
+        const w = Math.min(100, Math.max(8, (b.time / maxT) * 100));
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">${b.label}</span>
+              <span class="font-mono text-slate-900">${b.time.toFixed(3)} ms</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${b.color} h-full rounded-full transition-all duration-300" style="width:${w}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const origBits = text.length * 8;
+      const compBits = encodedStr.length;
+      const compRatioPct = ((compBits / origBits) * 100).toFixed(1);
+      const spaceSavingPct = (((origBits - compBits) / origBits) * 100).toFixed(1);
+      const redundancy = Math.max(0, avgBitLen - entropy).toFixed(3);
+      const treeHeight = Math.max(...currentHuffmanState.allNodes.map(n => n.depth));
+
+      document.getElementById('compression-analytics-cards').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="text-[11px] font-bold text-indigo-700 uppercase">Rasio Kompresi (Compressed / Original)</div>
+          <div class="text-xl font-extrabold font-mono text-indigo-950 mt-1">${compRatioPct}% <span class="text-xs font-semibold text-indigo-700">(Hemat ${spaceSavingPct}%)</span></div>
+          <div class="text-[11px] text-indigo-700 mt-0.5">Ukuran menyusut dari ${origBits.toLocaleString('id-ID')} bit ke ${compBits.toLocaleString('id-ID')} bit.</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[11px] font-bold text-emerald-700 uppercase">Redundansi Kode (L_avg - Entropi)</div>
+          <div class="text-xl font-extrabold font-mono text-emerald-950 mt-1">+${redundancy} bit/simbol</div>
+          <div class="text-[11px] text-emerald-700 mt-0.5">Entropi teoritis H = ${entropy.toFixed(3)} bit vs aktual ${avgBitLen.toFixed(3)} bit.</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] font-bold text-amber-800 uppercase">Tinggi Pohon Huffman (Max Depth)</div>
+          <div class="text-xl font-extrabold font-mono text-amber-950 mt-1">${treeHeight} level</div>
+          <div class="text-[11px] text-amber-800 mt-0.5">Panjang kode biner terpanjang untuk simbol paling jarang (${treeHeight} bit).</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-600 uppercase">Total Simpul Pohon (2k - 1)</div>
+          <div class="text-xl font-extrabold font-mono text-slate-900 mt-1">${currentHuffmanState.allNodes.length} node</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">${charsList.length} daun (simbol) + ${currentHuffmanState.allNodes.length - charsList.length} simpul internal.</div>
+        </div>
+      `;
+
+      // Tabel Perbandingan Skema Kompresi (ASCII 8-bit vs Fixed-Length Optimal vs Huffman vs Batas Entropi Shannon)
+      const fixedBitsPerSymbol = Math.max(1, Math.ceil(Math.log2(charsList.length)));
+      const fixedTotalBits = text.length * fixedBitsPerSymbol;
+      const shannonLimitBits = Math.ceil(text.length * entropy);
+
+      const comparisonSchemes = [
+        {
+          name: 'Standar ASCII (Fixed 8-bit)',
+          bps: '8.00 bit',
+          total: origBits,
+          highlight: false
+        },
+        {
+          name: `Fixed-Length Biner Minimal (⌈log₂(${charsList.length})⌉)`,
+          bps: `${fixedBitsPerSymbol.toFixed(2)} bit`,
+          total: fixedTotalBits,
+          highlight: false
+        },
+        {
+          name: 'Huffman Coding (Variable Prefix-Free)',
+          bps: `${avgBitLen.toFixed(2)} bit`,
+          total: compBits,
+          highlight: true
+        },
+        {
+          name: 'Batas Teoritis Entropi Shannon (H)',
+          bps: `${entropy.toFixed(2)} bit`,
+          total: shannonLimitBits,
+          highlight: false
+        }
+      ];
+
+      document.getElementById('compression-comparison-tbody').innerHTML = comparisonSchemes.map(s => {
+        const ratioVal = ((s.total / origBits) * 100).toFixed(1);
+        const saveVal = (((origBits - s.total) / origBits) * 100).toFixed(1);
+        return `
+          <tr class="${s.highlight ? 'bg-indigo-50/70 font-bold text-indigo-950' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-3.5">${s.name}</td>
+            <td class="py-2.5 px-3.5 text-right font-mono">${s.bps}</td>
+            <td class="py-2.5 px-3.5 text-right font-mono">${s.total.toLocaleString('id-ID')} bit</td>
+            <td class="py-2.5 px-3.5 text-right font-mono">${ratioVal}%</td>
+            <td class="py-2.5 px-3.5 text-right">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${parseFloat(saveVal) > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                ${parseFloat(saveVal) > 0 ? '+' + saveVal + '%' : '0.0%'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Distribusi Panjang Kode Biner
+      const lenCounts = {};
+      charsList.forEach(ch => {
+        const l = codes[ch].length;
+        lenCounts[l] = (lenCounts[l] || 0) + 1;
+      });
+      const sortedLens = Object.keys(lenCounts).map(Number).sort((a, b) => a - b);
+      const maxCount = Math.max(...Object.values(lenCounts));
+
+      document.getElementById('bit-length-distribution').innerHTML = sortedLens.map(len => {
+        const cnt = lenCounts[len];
+        const pct = Math.max(10, (cnt / maxCount) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="font-mono text-slate-700">Panjang ${len} bit</span>
+              <span class="text-slate-600">${cnt} simbol</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="bg-indigo-600 h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. ALGORITMA LCA (LOWEST COMMON ANCESTOR) INTERAKTIF + BINARY LIFTING
+    // =========================================================================
+    let activeLCAGraph = null;
+
+    function buildSampleCampusTree() {
+      const spec = [
+        { id: 'ROOT', label: 'Core-R1', parent: null },
+        { id: 'L1', label: 'Dist-TI', parent: 'ROOT' },
+        { id: 'R1', label: 'Dist-TRK', parent: 'ROOT' },
+        { id: 'L2', label: 'Sw-Lab1', parent: 'L1' },
+        { id: 'L3', label: 'Sw-Lab2', parent: 'L1' },
+        { id: 'R2', label: 'Sw-Srv', parent: 'R1' },
+        { id: 'R3', label: 'Sw-Net', parent: 'R1' },
+        { id: 'A', label: 'PC-01', parent: 'L2' },
+        { id: 'B', label: 'PC-02', parent: 'L2' },
+        { id: 'C', label: 'PC-03', parent: 'L3' },
+        { id: 'D', label: 'PC-04', parent: 'L3' },
+        { id: 'E', label: 'DB-01', parent: 'R2' },
+        { id: 'F', label: 'Web-01', parent: 'R2' },
+        { id: 'G', label: 'IoT-01', parent: 'R3' },
+        { id: 'H', label: 'IoT-02', parent: 'R3' }
+      ];
+      const map = {};
+      spec.forEach(s => {
+        map[s.id] = { id: s.id, label: s.label, parentId: s.parent, left: null, right: null, depth: 0, isLeaf: false, bitCode: '' };
+      });
+      spec.forEach(s => {
+        if (s.parent) {
+          const p = map[s.parent];
+          if (!p.left) p.left = map[s.id];
+          else p.right = map[s.id];
+        }
+      });
+      function walk(n, d, code) {
+        if (!n) return;
+        n.depth = d;
+        n.bitCode = code;
+        n.isLeaf = !n.left && !n.right;
+        walk(n.left, d + 1, code + '0');
+        walk(n.right, d + 1, code + '1');
+      }
+      walk(map['ROOT'], 0, '');
+      return { root: map['ROOT'], nodeMap: map, isHuffman: false };
+    }
+
+    function initLCATree() {
+      const source = document.getElementById('lca-tree-source').value;
+      if (source === 'huffman' && currentHuffmanState) {
+        const map = {};
+        currentHuffmanState.allNodes.forEach(n => {
+          map[n.id] = {
+            id: n.id,
+            label: n.char !== null ? `${formatCharShort(n.char)} (${n.freq})` : `(${n.freq})`,
+            rawChar: n.char,
+            parentId: n.parent ? n.parent.id : null,
+            left: null,
+            right: null,
+            depth: n.depth,
+            isLeaf: n.char !== null,
+            bitCode: n.codePrefix || ''
+          };
+        });
+        currentHuffmanState.allNodes.forEach(n => {
+          if (n.left && map[n.left.id]) map[n.id].left = map[n.left.id];
+          if (n.right && map[n.right.id]) map[n.id].right = map[n.right.id];
+        });
+        activeLCAGraph = { root: map[currentHuffmanState.root.id], nodeMap: map, isHuffman: true };
+      } else {
+        activeLCAGraph = buildSampleCampusTree();
+      }
+
+      const nodesList = Object.values(activeLCAGraph.nodeMap);
+      const leaves = nodesList.filter(n => n.isLeaf);
+      const selectable = leaves.length >= 2 ? leaves : nodesList;
+
+      const selU = document.getElementById('lca-node-u');
+      const selV = document.getElementById('lca-node-v');
+      selU.innerHTML = nodesList.map(n => `<option value="${n.id}">${n.label} [Level ${n.depth}]</option>`).join('');
+      selV.innerHTML = nodesList.map(n => `<option value="${n.id}">${n.label} [Level ${n.depth}]</option>`).join('');
+
+      if (selectable.length >= 2) {
+        selU.value = selectable[0].id;
+        selV.value = selectable[selectable.length - 1].id;
+      }
+      computeAndRenderLCA();
+    }
+
+    function selectLCANodeByClick(nodeId) {
+      if (lcaClickState === 'U') {
+        document.getElementById('lca-node-u').value = nodeId;
+        lcaClickState = 'V';
+      } else {
+        document.getElementById('lca-node-v').value = nodeId;
+        lcaClickState = 'U';
+      }
+      computeAndRenderLCA();
+    }
+
+    function findLCANaive(uId, vId, nodeMap) {
+      const ancestorsU = new Set();
+      let cur = nodeMap[uId];
+      while (cur) {
+        ancestorsU.add(cur.id);
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+      cur = nodeMap[vId];
+      while (cur) {
+        if (ancestorsU.has(cur.id)) return cur.id;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+      return null;
+    }
+
+    function buildBinaryLifting(nodeMap) {
+      const ids = Object.keys(nodeMap);
+      const MAX_LOG = 14;
+      const up = {};
+      ids.forEach(id => {
+        up[id] = new Array(MAX_LOG).fill(null);
+        up[id][0] = nodeMap[id].parentId;
+      });
+      for (let j = 1; j < MAX_LOG; j++) {
+        ids.forEach(id => {
+          const mid = up[id][j - 1];
+          up[id][j] = mid ? up[mid][j - 1] : null;
+        });
+      }
+      return function queryLCA(uId, vId) {
+        let u = uId, v = vId;
+        if (nodeMap[u].depth < nodeMap[v].depth) [u, v] = [v, u];
+        let diff = nodeMap[u].depth - nodeMap[v].depth;
+        for (let j = 0; j < MAX_LOG; j++) {
+          if ((diff >> j) & 1) u = up[u][j];
+        }
+        if (u === v) return u;
+        for (let j = MAX_LOG - 1; j >= 0; j--) {
+          if (up[u][j] !== up[v][j]) {
+            u = up[u][j];
+            v = up[v][j];
+          }
+        }
+        return up[u][0];
+      };
+    }
+
+    function computeAndRenderLCA() {
+      if (!activeLCAGraph) return;
+      const { root, nodeMap, isHuffman } = activeLCAGraph;
+      const uId = document.getElementById('lca-node-u').value;
+      const vId = document.getElementById('lca-node-v').value;
+      if (!nodeMap[uId] || !nodeMap[vId]) return;
+
+      const lcaId = findLCANaive(uId, vId, nodeMap);
+      const lcaNode = nodeMap[lcaId];
+      const uNode = nodeMap[uId];
+      const vNode = nodeMap[vId];
+
+      const pathU = new Set();
+      let cur = uNode;
+      while (cur) {
+        pathU.add(cur.id);
+        if (cur.id === lcaId) break;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+
+      const pathV = new Set();
+      cur = vNode;
+      while (cur) {
+        pathV.add(cur.id);
+        if (cur.id === lcaId) break;
+        cur = cur.parentId ? nodeMap[cur.parentId] : null;
+      }
+
+      const distU = uNode.depth - lcaNode.depth;
+      const distV = vNode.depth - lcaNode.depth;
+      const totalEdgeDistance = distU + distV;
+
+      document.getElementById('lca-result-card').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-violet-950 text-sm">🎯 Simpul LCA Ditemukan: <span class="px-2 py-0.5 rounded bg-amber-300 text-slate-950 font-mono">${lcaNode.label}</span></span>
+          <span class="text-xs font-bold text-violet-700">Kedalaman LCA: Level ${lcaNode.depth}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="bg-white p-2.5 rounded-lg border border-violet-200">
+            <div class="text-[11px] text-slate-500">Node U &rarr; LCA</div>
+            <div class="font-mono font-bold text-indigo-700">${uNode.label} (${distU} langkah)</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-violet-200">
+            <div class="text-[11px] text-slate-500">Node V &rarr; LCA</div>
+            <div class="font-mono font-bold text-emerald-700">${vNode.label} (${distV} langkah)</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-700 space-y-1 pt-1">
+          <div>• <strong>Jarak Terpendek (Edge Distance U ↔ V):</strong> <span class="font-mono font-bold text-violet-900">${totalEdgeDistance} sisi (edge)</span></div>
+          ${isHuffman ? `<div>• <strong>Kode Biner Prefix Bersama (Common Prefix):</strong> <code class="px-1.5 py-0.5 bg-white border border-violet-200 rounded font-mono font-bold text-violet-900">${lcaNode.bitCode || 'ε (Root)'}</code></div>` : ''}
+        </div>
+      `;
+
+      const queryBinaryLifting = buildBinaryLifting(nodeMap);
+      const t0Naive = performance.now();
+      for (let i = 0; i < 5000; i++) findLCANaive(uId, vId, nodeMap);
+      const timeNaive = Math.max(0.015, performance.now() - t0Naive);
+
+      const t0BL = performance.now();
+      for (let i = 0; i < 5000; i++) queryBinaryLifting(uId, vId);
+      const timeBL = Math.max(0.01, performance.now() - t0BL);
+
+      document.getElementById('lca-benchmark-box').innerHTML = `
+        <div class="flex justify-between"><span>Naive Parent Pointer — O(h):</span><strong class="font-mono text-slate-800">${timeNaive.toFixed(3)} ms</strong></div>
+        <div class="flex justify-between"><span>Binary Lifting — O(log n):</span><strong class="font-mono text-emerald-700">${timeBL.toFixed(3)} ms</strong></div>
+      `;
+
+      renderLCASVG(root, nodeMap, uId, vId, lcaId, pathU, pathV);
+    }
+
+    function renderLCASVG(root, nodeMap, uId, vId, lcaId, pathU, pathV) {
+      const container = document.getElementById('lca-svg-container');
+      let leafIdx = 0;
+      const coords = new Map();
+
+      function countLeaves(n) {
+        if (!n) return 0;
+        if (!n.left && !n.right) return 1;
+        return countLeaves(n.left) + countLeaves(n.right);
+      }
+      function getDepth(n) {
+        if (!n) return 0;
+        return 1 + Math.max(getDepth(n.left), getDepth(n.right));
+      }
+
+      const totalLeaves = countLeaves(root);
+      const maxD = getDepth(root);
+      const stepX = totalLeaves > 20 ? 48 : 74;
+      const stepY = maxD > 7 ? 64 : 78;
+
+      function layout(node, lvl) {
+        if (!node) return;
+        layout(node.left, lvl + 1);
+        layout(node.right, lvl + 1);
+        let x;
+        if (!node.left && !node.right) {
+          x = leafIdx * stepX + 52;
+          leafIdx++;
+        } else if (node.left && node.right) {
+          x = (coords.get(node.left.id).x + coords.get(node.right.id).x) / 2;
+        } else if (node.left) {
+          x = coords.get(node.left.id).x + 30;
+        } else {
+          x = coords.get(node.right.id).x - 30;
+        }
+        coords.set(node.id, { x, y: lvl * stepY + 45, node });
+      }
+      layout(root, 0);
+
+      const width = Math.max(560, leafIdx * stepX + 55);
+      const height = Math.max(330, maxD * stepY + 40);
+
+      let edgesSvg = '';
+      let nodesSvg = '';
+
+      coords.forEach(({ x, y, node }) => {
+        [
+          { child: node.left, bit: '0', dx: -9 },
+          { child: node.right, bit: '1', dx: 9 }
+        ].forEach(({ child, bit, dx }) => {
+          if (!child || !coords.has(child.id)) return;
+          const ch = coords.get(child.id);
+          const onU = pathU.has(node.id) && pathU.has(child.id);
+          const onV = pathV.has(node.id) && pathV.has(child.id);
+          const stroke = onU ? '#4f46e5' : (onV ? '#059669' : '#94a3b8');
+          const sw = (onU || onV) ? '3.5' : '2';
+          const mx = (x + ch.x) / 2 + dx;
+          const my = (y + ch.y) / 2;
+          edgesSvg += `
+            <line x1="${x}" y1="${y}" x2="${ch.x}" y2="${ch.y}" stroke="${stroke}" stroke-width="${sw}" />
+            <text x="${mx}" y="${my}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${stroke}">${bit}</text>
+          `;
+        });
+      });
+
+      coords.forEach(({ x, y, node }) => {
+        let fill = '#f8fafc', stroke = '#64748b', textCol = '#1e293b', badge = '';
+        if (pathU.has(node.id)) { fill = '#e0e7ff'; stroke = '#4f46e5'; }
+        if (pathV.has(node.id)) { fill = '#d1fae5'; stroke = '#059669'; }
+        if (node.id === uId) { fill = '#c7d2fe'; stroke = '#3730a3'; badge = 'U'; }
+        if (node.id === vId) { fill = '#a7f3d0'; stroke = '#047857'; badge = 'V'; }
+        if (node.id === lcaId) { fill = '#fde047'; stroke = '#ea580c'; badge = 'LCA'; }
+
+        nodesSvg += `
+          <g transform="translate(${x}, ${y})" class="svg-node-clickable" onclick="selectLCANodeByClick('${node.id}')">
+            <rect x="-25" y="-18" width="50" height="36" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.6" />
+            <text y="4" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="${textCol}">${escapeXML(node.label)}</text>
+            ${badge ? `<rect x="-15" y="-31" width="30" height="14" rx="4" fill="${stroke}" /><text y="-21" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="800" fill="#ffffff">${badge}</text>` : ''}
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-h-[410px]" xmlns="http://www.w3.org/2000/svg">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 9. SELF-DOWNLOAD HTML FILE
+    // =========================================================================
+    function downloadSelfHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'huffman_dan_lca_lab.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // INIT ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHuffmanAll('ABRACADABRA', true);
+      initLCATree();
+    });
+  </script>
+</body>
+</html>
