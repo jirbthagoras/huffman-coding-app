@@ -758,8 +758,8 @@
     }
 
     .insight-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 16px;
     }
 
@@ -767,33 +767,49 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .insight-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
     }
 
     .insight-card h3 {
-      font-size: 0.88rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--text-main);
+      line-height: 1.4;
     }
 
-    .insight-textarea {
-      width: 100%;
-      min-height: 120px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      line-height: 1.5;
+    .insight-card-badge { display: flex; }
+
+    .insight-card-body {
+      font-size: 0.85rem;
+      line-height: 1.7;
       color: var(--text-body);
-      background: var(--bg-surface);
-      resize: vertical;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .insight-print { display: none; }
+    .insight-card-primary {
+      background: linear-gradient(to right, rgba(67, 56, 202, 0.04), rgba(67, 56, 202, 0.01));
+      border-left: 4px solid var(--primary);
+    }
+
+    .insight-card-emerald {
+      background: linear-gradient(to right, rgba(5, 150, 105, 0.04), rgba(5, 150, 105, 0.01));
+      border-left: 4px solid var(--emerald);
+    }
+
+    .insight-card-violet {
+      background: linear-gradient(to right, rgba(109, 40, 217, 0.04), rgba(109, 40, 217, 0.01));
+      border-left: 4px solid var(--violet);
+    }
 
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .stack-md { display: flex; flex-direction: column; gap: 14px; }
@@ -895,7 +911,7 @@
       .metric-card,
       .preset-tile { break-inside: avoid !important; }
 
-      .insight-card { break-inside: auto !important; }
+      .insight-card { break-inside: avoid !important; }
 
       .grid-12, .grid-2 { display: block !important; }
       .grid-12 > *, .grid-2 > * { margin-bottom: 14px !important; }
@@ -941,17 +957,6 @@
         max-height: 180px !important;
         overflow: hidden !important;
         resize: none !important;
-      }
-
-      .insight-textarea { display: none !important; }
-
-      .insight-print {
-        display: block !important;
-        white-space: pre-wrap !important;
-        overflow: visible !important;
-        font-size: 0.8rem !important;
-        line-height: 1.5 !important;
-        color: var(--text-body) !important;
       }
 
       .chart-canvas-wrap {
@@ -1383,42 +1388,42 @@
         <div class="card stack-lg">
           <div class="card-header">
             <div>
-              <span class="badge badge-violet">Dokumentasi &amp; Kesimpulan Analisis Dinamis</span>
+              <span class="badge badge-violet">Dokumentasi &amp; Kesimpulan Analisis Otomatis</span>
               <h2 class="card-title" style="margin-top: 4px;">Insight Hasil Pengujian Kompresi Huffman</h2>
-              <p class="card-desc">Otomatis menyesuaikan analisis berdasarkan dataset aktif, struktur pohon, dan riwayat benchmark (dapat diedit manual kapan saja).</p>
+              <p class="card-desc">Analisis otomatis berdasarkan dataset aktif, struktur pohon, dan riwayat benchmark.</p>
             </div>
             <div class="chip-row">
-              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--text-body); cursor: pointer;">
-                <input id="insight-auto-sync" type="checkbox" checked onchange="toggleInsightAutoSync(this.checked)" />
-                <span>Auto-Update Kasus Aktif</span>
-              </label>
-              <button type="button" class="btn btn-primary" onclick="refreshDynamicInsights(true)">Generate Ulang dari Kasus</button>
-              <button type="button" class="btn" onclick="saveInsightsToStorage()">Simpan Catatan</button>
+              <button type="button" class="btn btn-primary" onclick="refreshDynamicInsights(true)">Perbarui Insight</button>
               <button type="button" class="btn btn-emerald" onclick="exportReportTxt()">Unduh Laporan Lengkap (.txt)</button>
             </div>
           </div>
 
-          <div id="dynamic-insight-summary" class="decode-status-box" style="background: var(--primary-soft); border-color: var(--primary-border); color: #1e1b4b;">
+          <div id="dynamic-insight-summary" class="decode-status-box" style="background: linear-gradient(135deg, var(--primary-soft), var(--emerald-soft)); border-color: var(--primary-border); color: #1e1b4b; border-radius: 12px;">
           </div>
 
           <div class="insight-grid">
-            <div class="insight-card">
-              <span class="badge badge-primary" style="align-self: flex-start;">Insight 1 • Distribusi Frekuensi</span>
+            <div class="insight-card insight-card-primary">
+              <div class="insight-card-badge">
+                <span class="badge badge-primary">Insight 1 • Distribusi Frekuensi</span>
+              </div>
               <h3>Pengaruh Kemiringan Frekuensi Karakter terhadap Rasio Kompresi</h3>
-              <textarea id="insight-text-1" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
-              <div class="insight-print" data-source="insight-text-1"></div>
+              <div id="insight-text-1" class="insight-card-body"></div>
             </div>
-            <div class="insight-card">
-              <span class="badge badge-emerald" style="align-self: flex-start;">Insight 2 • Skalabilitas Dataset</span>
+
+            <div class="insight-card insight-card-emerald">
+              <div class="insight-card-badge">
+                <span class="badge badge-emerald">Insight 2 • Skalabilitas Dataset</span>
+              </div>
               <h3>Pengaruh Ukuran Dataset &amp; Performa Waktu Proses</h3>
-              <textarea id="insight-text-2" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
-              <div class="insight-print" data-source="insight-text-2"></div>
+              <div id="insight-text-2" class="insight-card-body"></div>
             </div>
-            <div class="insight-card">
-              <span class="badge badge-violet" style="align-self: flex-start;">Insight 3 • Struktur Tree &amp; Prefix-Free</span>
+
+            <div class="insight-card insight-card-violet">
+              <div class="insight-card-badge">
+                <span class="badge badge-violet">Insight 3 • Struktur Tree &amp; Prefix-Free</span>
+              </div>
               <h3>Kedalaman Pohon Huffman, Prefix-Free Code &amp; Efisiensi Dekode</h3>
-              <textarea id="insight-text-3" class="insight-textarea" oninput="onManualInsightEdit()"></textarea>
-              <div class="insight-print" data-source="insight-text-3"></div>
+              <div id="insight-text-3" class="insight-card-body"></div>
             </div>
           </div>
         </div>
@@ -1465,7 +1470,6 @@
     let animInterval = null;
     let forceRenderLargeTree = false;
     let benchmarkHistory = [];
-    let insightsAutoSync = true;
 
     const viewports = {
       huff: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 }
@@ -1575,6 +1579,7 @@
         drawCompressionChart();
       } else if (tabId === 'insight') {
         updateDynamicInsightSummary();
+        refreshDynamicInsights(false);
       }
     }
 
@@ -2358,8 +2363,12 @@
         return;
       }
 
-      tbody.innerHTML = benchmarkHistory.map((row, idx) => `
-        <tr>
+      tbody.innerHTML = benchmarkHistory.map((row, idx) => {
+        const isCurrentDataset = currentHuffmanState && 
+                                 row.label === currentDatasetLabel && 
+                                 row.chars === currentHuffmanState.text.length;
+        return `
+        <tr${isCurrentDataset ? ' class="row-highlight"' : ''}>
           <td>
             <div style="font-weight: 700; color: var(--text-main);">${escapeXML(row.label)}</div>
             <div style="font-size: 0.7rem; color: var(--text-muted);">${row.chars.toLocaleString('id-ID')} kar (${row.sizeKB.toFixed(2)} KB)</div>
@@ -2372,7 +2381,8 @@
             <button type="button" class="btn btn-sm btn-soft-rose" onclick="deleteBenchmarkRow(${idx})">Hapus</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function drawCompressionChart() {
@@ -2392,10 +2402,11 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      const pad = { top: 26, right: 24, bottom: 42, left: 52 };
+      const pad = { top: 36, right: 30, bottom: 50, left: 60 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
+      // Draw grid lines
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       ctx.font = '600 11px sans-serif';
@@ -2412,6 +2423,7 @@
         ctx.fillText(yVal + '%', pad.left - 8, y + 4);
       }
 
+      // Draw axes
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -2420,6 +2432,7 @@
       ctx.lineTo(pad.left + plotW, pad.top + plotH);
       ctx.stroke();
 
+      // Axis labels
       ctx.fillStyle = '#334155';
       ctx.font = '700 11px sans-serif';
       ctx.textAlign = 'center';
@@ -2444,52 +2457,92 @@
       }
 
       const maxKB = Math.max(1, ...points.map(p => p.sizeKB));
+      const minKB = Math.min(...points.map(p => p.sizeKB));
+      const rangeKB = maxKB - minKB;
 
       const coords = points.map((pt, idx) => {
-        const x = points.length === 1
-          ? pad.left + plotW / 2
-          : pad.left + (pt.sizeKB / maxKB) * plotW;
+        let x;
+        if (points.length === 1) {
+          x = pad.left + plotW / 2;
+        } else if (rangeKB === 0) {
+          x = pad.left + plotW / 2;
+        } else {
+          x = pad.left + ((pt.sizeKB - minKB) / rangeKB) * plotW;
+        }
         const clampedY = Math.max(0, Math.min(100, pt.savingPct));
         const y = pad.top + plotH - (clampedY / 100) * plotH;
-        return { x, y, pt, idx };
+        
+        const isCurrentDataset = currentHuffmanState && 
+                                 pt.label === currentDatasetLabel && 
+                                 pt.chars === currentHuffmanState.text.length;
+        
+        return { x, y, pt, idx, isCurrentDataset };
       });
 
+      // Draw area fill under line
       if (coords.length > 1) {
         ctx.beginPath();
         ctx.moveTo(coords[0].x, pad.top + plotH);
         coords.forEach(c => ctx.lineTo(c.x, c.y));
         ctx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(67, 56, 202, 0.10)';
+        ctx.fillStyle = 'rgba(67, 56, 202, 0.08)';
         ctx.fill();
 
+        // Draw line connecting points
         ctx.beginPath();
         ctx.moveTo(coords[0].x, coords[0].y);
         for (let i = 1; i < coords.length; i++) {
           ctx.lineTo(coords[i].x, coords[i].y);
         }
         ctx.strokeStyle = '#4338ca';
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
       }
 
+      // Draw data points with labels
       coords.forEach(c => {
+        // Draw point circle
         ctx.beginPath();
-        ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#059669';
+        ctx.arc(c.x, c.y, c.isCurrentDataset ? 7 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = c.isCurrentDataset ? '#fde047' : '#059669';
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.isCurrentDataset ? '#ea580c' : '#ffffff';
+        ctx.lineWidth = c.isCurrentDataset ? 3 : 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = '700 10.5px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${c.pt.savingPct.toFixed(1)}%`, c.x, Math.max(14, c.y - 10));
+        // Add glow effect for current dataset
+        if (c.isCurrentDataset) {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(234, 88, 12, 0.3)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
 
+        // Draw percentage label above point
+        ctx.fillStyle = c.isCurrentDataset ? '#ea580c' : '#0f172a';
+        ctx.font = c.isCurrentDataset ? '800 11px monospace' : '700 10px monospace';
+        ctx.textAlign = 'center';
+        const labelY = Math.max(16, c.y - 12);
+        ctx.fillText(`${c.pt.savingPct.toFixed(1)}%`, c.x, labelY);
+
+        // Draw size label below x-axis
         ctx.fillStyle = '#64748b';
         ctx.font = '600 10px monospace';
-        ctx.fillText(`${c.pt.sizeKB.toFixed(1)}KB`, c.x, pad.top + plotH + 16);
+        ctx.fillText(`${c.pt.sizeKB.toFixed(1)}KB`, c.x, pad.top + plotH + 18);
+        
+        // Draw dataset name if it's the current one (optional, can be below the size)
+        if (c.isCurrentDataset) {
+          ctx.fillStyle = '#ea580c';
+          ctx.font = '700 9px sans-serif';
+          const maxLabelWidth = 80;
+          let label = c.pt.label;
+          if (ctx.measureText(label).width > maxLabelWidth) {
+            label = label.substring(0, 12) + '...';
+          }
+          ctx.fillText(label, c.x, pad.top + plotH + 32);
+        }
       });
     }
 
@@ -2705,72 +2758,20 @@
     }
 
     function loadInsightsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_INSIGHTS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.manualMode) {
-            insightsAutoSync = false;
-            document.getElementById('insight-auto-sync').checked = false;
-            document.getElementById('insight-text-1').value = parsed.i1 || '';
-            document.getElementById('insight-text-2').value = parsed.i2 || '';
-            document.getElementById('insight-text-3').value = parsed.i3 || '';
-            return;
-          }
-        }
-      } catch (e) {}
-      insightsAutoSync = true;
-      const chk = document.getElementById('insight-auto-sync');
-      if (chk) chk.checked = true;
-    }
-
-    function toggleInsightAutoSync(enabled) {
-      insightsAutoSync = enabled;
-      if (enabled) {
-        try { localStorage.removeItem(STORAGE_INSIGHTS_KEY); } catch (e) {}
-        refreshDynamicInsights(true);
-      } else {
-        saveInsightsToStorage(false);
-        showToast('Mode edit manual aktif (tidak tertimpa otomatis).');
-      }
-    }
-
-    function onManualInsightEdit() {
-      if (insightsAutoSync) {
-        insightsAutoSync = false;
-        const chk = document.getElementById('insight-auto-sync');
-        if (chk) chk.checked = false;
-      }
-      syncInsightPrintBlocks();
-    }
-
-    function saveInsightsToStorage(notify = true) {
-      const payload = {
-        manualMode: !insightsAutoSync,
-        i1: document.getElementById('insight-text-1').value,
-        i2: document.getElementById('insight-text-2').value,
-        i3: document.getElementById('insight-text-3').value
-      };
-      try {
-        localStorage.setItem(STORAGE_INSIGHTS_KEY, JSON.stringify(payload));
-      } catch (e) {}
-      if (notify) showToast('Catatan insight disimpan.');
+      try { localStorage.removeItem(STORAGE_INSIGHTS_KEY); } catch (e) {}
     }
 
     function refreshDynamicInsights(forceSync = false) {
       updateDynamicInsightSummary();
       if (!currentHuffmanState) return;
-      if (forceSync) {
-        insightsAutoSync = true;
-        const chk = document.getElementById('insight-auto-sync');
-        if (chk) chk.checked = true;
-        try { localStorage.removeItem(STORAGE_INSIGHTS_KEY); } catch (e) {}
-      }
-      if (!insightsAutoSync) return;
       const generated = buildDynamicInsights(currentHuffmanState, benchmarkHistory);
-      document.getElementById('insight-text-1').value = generated.i1;
-      document.getElementById('insight-text-2').value = generated.i2;
-      document.getElementById('insight-text-3').value = generated.i3;
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+      setText('insight-text-1', generated.i1);
+      setText('insight-text-2', generated.i2);
+      setText('insight-text-3', generated.i3);
       if (forceSync) showToast('Insight diperbarui sesuai kasus aktif.');
     }
 
@@ -2844,9 +2845,9 @@
         benchLines,
         '',
         'INSIGHT & KESIMPULAN:',
-        `1) ${document.getElementById('insight-text-1').value}`,
-        `2) ${document.getElementById('insight-text-2').value}`,
-        `3) ${document.getElementById('insight-text-3').value}`,
+        `1) ${document.getElementById('insight-text-1').textContent}`,
+        `2) ${document.getElementById('insight-text-2').textContent}`,
+        `3) ${document.getElementById('insight-text-3').textContent}`,
         '===================================================================='
       ].join('\n');
 
@@ -2886,19 +2887,11 @@
       }
     });
 
-    function syncInsightPrintBlocks() {
-      document.querySelectorAll('.insight-print').forEach(block => {
-        const source = document.getElementById(block.dataset.source);
-        block.textContent = source ? source.value : '';
-      });
-    }
-
     window.addEventListener('beforeprint', () => {
       renderMultiDatasetTable();
       drawCompressionChart();
       refreshDynamicInsights(false);
       updateDynamicInsightSummary();
-      syncInsightPrintBlocks();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -2908,7 +2901,6 @@
       selectPresetDataset('ABRACADABRA', 'Preset: ABRACADABRA');
       renderMultiDatasetTable();
       updateDynamicInsightSummary();
-      syncInsightPrintBlocks();
     });
   </script>
 </body>
