@@ -1278,9 +1278,9 @@
               <div id="huff-decode-status" class="decode-status-box">
                 <div class="toolbar-row">
                   <strong>Verifikasi Lossless:</strong>
-                  <span id="huff-lossless-badge" class="badge badge-emerald">100% Lossless Cocok</span>
+                  <span id="huff-lossless-badge" class="badge badge-emerald">100% Lossless</span>
                 </div>
-                <div id="huff-decoded-text" class="mono" style="margin-top: 6px; word-break: break-all;">ABRACADABRA</div>
+                <div id="huff-decoded-text" class="mono" style="margin-top: 6px;">✔ Verifikasi berhasil — hasil decode identik dengan teks asli.</div>
               </div>
             </div>
           </div>
@@ -2224,23 +2224,26 @@
       renderDecodeBox(state.decodedStr, state.isLossless, state.text.length);
       runSearchAndCompressionBenchmark();
       refreshDynamicInsights(false);
+      syncActiveDatasetToBenchmark();
     }
 
     function renderDecodeBox(decodedText, isExactMatch, origLen) {
       const box = document.getElementById('huff-decode-status');
       const badge = document.getElementById('huff-lossless-badge');
       const outEl = document.getElementById('huff-decoded-text');
-      const preview = decodedText.length > 180 ? decodedText.slice(0, 180) + ` ... (${decodedText.length.toLocaleString('id-ID')} kar)` : decodedText;
-      outEl.textContent = preview || '(Kosong)';
 
       if (isExactMatch) {
         box.classList.remove('error');
         badge.className = 'badge badge-emerald';
-        badge.textContent = `100% Lossless Cocok (${origLen.toLocaleString('id-ID')} kar)`;
+        badge.textContent = '100% Lossless';
+        outEl.textContent = `✔ Verifikasi berhasil — hasil decode identik dengan teks asli (${origLen.toLocaleString('id-ID')} karakter).`;
       } else {
         box.classList.add('error');
         badge.className = 'badge badge-rose';
-        badge.textContent = 'Bit Stream Kustom / Tidak Sama dengan Input';
+        badge.textContent = 'Tidak Cocok';
+        outEl.textContent = decodedText.length > 0
+          ? `✘ Verifikasi tidak cocok — bit stream kustom menghasilkan ${decodedText.length.toLocaleString('id-ID')} karakter, berbeda dari teks asli.`
+          : '✘ Verifikasi tidak cocok — bit stream tidak dapat di-decode menjadi teks yang sama.';
       }
     }
 
@@ -2304,13 +2307,20 @@
 
     function saveCurrentToBenchmarkTable() {
       if (!currentHuffmanState) return;
+      syncActiveDatasetToBenchmark();
+      refreshDynamicInsights(false);
+      showToast(`"${currentDatasetLabel}" diperbarui di Tabel Analisis.`);
+    }
+
+    function syncActiveDatasetToBenchmark() {
+      if (!currentHuffmanState) return;
       const entry = buildBenchmarkEntry(currentDatasetLabel, currentHuffmanState);
-      benchmarkHistory.push(entry);
+      const existingIdx = benchmarkHistory.findIndex(item => item.label === entry.label);
+      if (existingIdx >= 0) benchmarkHistory[existingIdx] = entry;
+      else benchmarkHistory.push(entry);
       persistBenchmarkHistory();
       renderMultiDatasetTable();
       drawCompressionChart();
-      refreshDynamicInsights(false);
-      showToast(`"${currentDatasetLabel}" disimpan ke Tabel Analisis.`);
     }
 
     function runStandardSizeBenchmarkSuite() {
@@ -2356,7 +2366,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="6" class="text-center" style="padding: 24px; color: var(--text-muted);">
-              Belum ada data pengujian. Klik <strong>"Jalankan Benchmark 1–50 KB"</strong> atau <strong>"Simpan Dataset Aktif"</strong>.
+              Pilih dataset aktif untuk langsung melihat hasil pengujian. Anda juga dapat menekan <strong>"Jalankan Benchmark 1–50 KB"</strong>.
             </td>
           </tr>
         `;
